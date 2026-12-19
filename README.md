@@ -125,4 +125,5 @@ Pırıl Bilbo'nun biraz önüne ya da arkasına inerse **Bilbo sevinçle ona ko�
 
 Bu oyun, Feza'nın babası **Göktuğ Karpat** (@goktugkarpat) ile yapay zekâ yardımcıları **Claude Code** (Anthropic), **Codex** (OpenAI) ve **Antigravity** (Google) birlikte çalışarak yapılmıştır.
 Fikirler ve kararlar ailenindir; kod, çizimler, bölüm tasarımları ve seslendirme düzenlemeleri bu yardımcılarla birlikte yazılmıştır.
+GitHub'daki kayıtlarda bu yardımcılar ortak yazar olarak görünür: [Claude](https://github.com/claude) ve [Codex](https://github.com/codex).
 Oyun yalnızca Feza için, kâr amacı olmadan yapılmış bir aile projesidir.
