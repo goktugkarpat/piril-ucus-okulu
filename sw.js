@@ -1,43 +1,188 @@
-/* İnternetsiz çalışma. index.html önce ağdan, diğer dosyalar önce önbellekten.
-   Yalnız bu oyunun önbellekleri (piril-ucus-okulu-) silinir; aynı sitedeki diğer oyunlara dokunulmaz. */
-const ONEK = 'piril-ucus-okulu-';
-const CACHE = ONEK + 'v28';
-const SESLER = ['birdaha', 'giris', 'iska1', 'iska2', 'iska3', 'kanat', 'kavus1', 'kavus2', 'yildizlar',
-  'cokcek', 'azcek', 'yukari', 'mantar', 'besyildiz', 'bolum1', 'bulut', 'nilufer', 'ruzgar', 'halka',
-  'cifte', 'final', 'sonraki', 'kutlama', 'ucluKanat', 'ucusUstasi', 'bolum20', 'iska4', 'kavus3', 'kavus4',
-  'ortam26', 'ortam27', 'ortam28', 'ortam29', 'ortam30', 'ortam31', 'ortam32', 'ortam33', 'ortam34', 'ortam35', 'ortam36', 'ortam37', 'ortam38', 'ortam39', 'ortam40',
-  'ortam41', 'ortam42', 'ortam43', 'ortam44', 'ortam45', 'ortam46', 'ortam47', 'ortam48', 'ortam49', 'ortam50',
-  'gunesacti', 'baloncuk', 'esinti', 'kirkbitti', 'ellibitti', 'tekatis', 'kalanyildiz'];
-// Kök adres de çevrimdışıyken aşağıdaki index.html kaydını kullanır.
-const CORE = ['index.html', 'style.css', 'vendor/three.js', 'ses.js', 'cekirdek.js', 'bolumler.js', 'bolumler_b.js', 'bolumler_c.js', 'bolumler_d.js', 'bolumler_e.js', 'bolumler_f.js', 'dunya.js', 'ortam_a.js', 'ortam_b.js', 'ortam_c.js', 'ortam_d.js', 'ortam_e.js', 'ortam_f.js', 'ortam_g.js', 'ortam_h.js', 'ortam_i.js', 'hava.js', 'piril.js', 'efekt.js', 'arayuz.js', 'oyun.js', 'manifest.webmanifest',
-  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'].concat(SESLER.map(s => 'sesler/' + s + '.mp3'));
+/* Pırıl'ın Uçuş Okulu — internetsiz çalışma (service worker). tools/sw_uret.py yazar; elle değiştirme.
+   index.html önce ağdan (güncel kalsın), diğer dosyalar önce önbellekten.
+   Eski önbellekleri silerken YALNIZ 'piril-ucus-okulu-' ile başlayanları siler (aynı sitedeki diğer oyunlara dokunmaz). */
+'use strict';
+const PREFIX = 'piril-ucus-okulu-';
+const CACHE = PREFIX + 'v3d8f2641ad';
+const DOSYALAR = [
+  './',
+  'arayuz.css',
+  'index.html',
+  'manifest.webmanifest',
+  'icons/icon-180.png',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/icon-maskable-192.png',
+  'icons/icon-maskable-512.png',
+  'lib/three.js',
+  'model/ayicik.js',
+  'model/baykus.js',
+  'model/bilbo.js',
+  'model/feza.js',
+  'model/kaplumbaga.js',
+  'model/kuzu.js',
+  'model/penguen.js',
+  'model/piril.js',
+  'model/tavsan.js',
+  'resim/baloncuk.webp',
+  'resim/boy_ayicik.webp',
+  'resim/boy_baykus.webp',
+  'resim/boy_bilbo.webp',
+  'resim/boy_feza.webp',
+  'resim/boy_kaplumbaga.webp',
+  'resim/boy_kuzu.webp',
+  'resim/boy_penguen.webp',
+  'resim/boy_piril.webp',
+  'resim/boy_tavsan.webp',
+  'resim/cerceve.webp',
+  'resim/d_ayar.webp',
+  'resim/d_devam.webp',
+  'resim/d_dur.webp',
+  'resim/d_ev.webp',
+  'resim/d_geri.webp',
+  'resim/d_harita.webp',
+  'resim/d_ileri.webp',
+  'resim/d_oynat.webp',
+  'resim/d_tekrar.webp',
+  'resim/durak1.webp',
+  'resim/durak2.webp',
+  'resim/durak3.webp',
+  'resim/durak4.webp',
+  'resim/durak5.webp',
+  'resim/durak6.webp',
+  'resim/el.webp',
+  'resim/harita_cayir.webp',
+  'resim/harita_gok.webp',
+  'resim/harita_kar.webp',
+  'resim/harita_kumsal.webp',
+  'resim/harita_orman.webp',
+  'resim/harita_seker.webp',
+  'resim/kilit.webp',
+  'resim/kurdele.webp',
+  'resim/mini_cayir.webp',
+  'resim/mini_gok.webp',
+  'resim/mini_kar.webp',
+  'resim/mini_kumsal.webp',
+  'resim/mini_orman.webp',
+  'resim/mini_seker.webp',
+  'resim/ortu.webp',
+  'resim/perde.webp',
+  'resim/plaka.webp',
+  'resim/plakaKilit.webp',
+  'resim/yildiz.webp',
+  'resim/yildizBos.webp',
+  'resim/yuz_ayicik.webp',
+  'resim/yuz_baykus.webp',
+  'resim/yuz_bilbo.webp',
+  'resim/yuz_feza.webp',
+  'resim/yuz_kaplumbaga.webp',
+  'resim/yuz_kuzu.webp',
+  'resim/yuz_penguen.webp',
+  'resim/yuz_piril.webp',
+  'resim/yuz_tavsan.webp',
+  'sesler/anlatici.js',
+  'sesler/efekt.js',
+  'sesler/muzik_cayir.js',
+  'sesler/muzik_gok.js',
+  'sesler/muzik_kar.js',
+  'sesler/muzik_kumsal.js',
+  'sesler/muzik_menu.js',
+  'sesler/muzik_orman.js',
+  'sesler/muzik_seker.js',
+  'src/arayuz.js',
+  'src/blok.js',
+  'src/bolum1.js',
+  'src/bolum2.js',
+  'src/bolum3.js',
+  'src/bolum4.js',
+  'src/bolum5.js',
+  'src/bolum6.js',
+  'src/bolumler.js',
+  'src/cekirdek.js',
+  'src/duzenek.js',
+  'src/efekt.js',
+  'src/fizik.js',
+  'src/goruntu.js',
+  'src/hiz.js',
+  'src/kamera.js',
+  'src/kar_ayicik.js',
+  'src/kar_baykus.js',
+  'src/kar_bilbo.js',
+  'src/kar_feza.js',
+  'src/kar_kaplumbaga.js',
+  'src/kar_kuzu.js',
+  'src/kar_penguen.js',
+  'src/kar_piril.js',
+  'src/kar_tavsan.js',
+  'src/kati.js',
+  'src/oyun.js',
+  'src/sapan.js',
+  'src/ses.js',
+  'src/yer_cayir.js',
+  'src/yer_gok.js',
+  'src/yer_kar.js',
+  'src/yer_kumsal.js',
+  'src/yer_orman.js',
+  'src/yer_seker.js',
+  'src/yukle.js'
+];
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(p => new Request(p, { cache: 'reload' })))).then(() => self.skipWaiting()));
+self.addEventListener('install', function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    var eksik = 0;
+    return Promise.all(DOSYALAR.map(function (u) { return c.add(new Request(u, { cache: 'reload' })).catch(function () { eksik++; }); })).then(function () {
+      if (!eksik) return;
+      // Yarım inen güncelleme eskiyle karışmasın: çalışan eski sürüm varsa o kalsın, sonraki açılışta yeniden denensin. İlk kurulumda eksikler oynarken tamamlanır.
+      if (self.registration.active) return caches.delete(CACHE).then(function () { throw new Error(eksik + ' dosya inmedi'); });
+    });
+  }));
 });
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith(ONEK) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+// Yeni sürüm, sayfa bütün dosyalarını yükleyip haber verince etkinleşir (yükleme ortasında sürüm değişmesin).
+self.addEventListener('message', function (e) { if (e.data === 'gec') self.skipWaiting(); });
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(caches.keys().then(function (ks) {
+    return Promise.all(ks.filter(function (k) { return k.startsWith(PREFIX) && k !== CACHE; })
+      .map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
 });
-self.addEventListener('fetch', e => {
-  const r = e.request;
-  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
-  const sayfa = r.mode === 'navigate' || r.url.endsWith('/index.html') || r.url.endsWith('/');
-  if (sayfa) {
-    e.respondWith((async () => {
-      const c = await caches.open(CACHE);
-      try {
-        const y = await fetch(r);
-        if (y.ok) { try { await c.put('index.html', y.clone()); } catch (_) { /* Depolama dolu olsa da ağdaki oyun açılır. */ } return y; }
-        return (await c.match('index.html')) || y;
-      } catch (_) { return (await c.match('index.html')) || Response.error(); }
-    })());
-  } else {
-    e.respondWith((async () => {
-      const c = await caches.open(CACHE), o = await c.match(r, { ignoreSearch: true });
-      if (o) return o;
-      const y = await fetch(r);
-      if (y.ok) { try { await c.put(r, y.clone()); } catch (_) { /* Depolama hatası oyunu kesmez. */ } }
-      return y;
-    })());
+
+function sayfaMi(req) {
+  if (req.mode === 'navigate') return true;
+  var p = new URL(req.url).pathname;
+  return /\/$/.test(p) || /\/index\.html$/.test(p);
+}
+
+/* Safari ses dosyalarını parça parça (Range) ister; önbellekteki tam dosyadan o parçayı ver */
+function parca(req, r) {
+  var a = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range') || '');
+  if (!a || r.status !== 200) return r;
+  return r.arrayBuffer().then(function (b) {
+    var n = b.byteLength, i = +a[1], j = a[2] ? Math.min(+a[2], n - 1) : n - 1;
+    if (i >= n) return new Response('', { status: 416, headers: { 'Content-Range': 'bytes */' + n } });
+    return new Response(b.slice(i, j + 1), { status: 206, headers: { 'Content-Type': r.headers.get('Content-Type') || '', 'Content-Range': 'bytes ' + i + '-' + j + '/' + n, 'Content-Length': String(j - i + 1), 'Accept-Ranges': 'bytes' } });
+  });
+}
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  if (sayfaMi(req)) {
+    // index.html: önce ağ; ağ yoksa, hata verirse ya da 3 saniyede yanıt gelmezse (zayıf internet) önbellek
+    var eldeki = function () { return caches.open(CACHE).then(function (c) { return c.match('index.html').then(function (r) { return r || c.match('./'); }); }); };
+    var ag = fetch(req);
+    e.respondWith(Promise.race([ag, new Promise(function (_, yok) { setTimeout(yok, 3000); })]).then(function (r) { return r.ok ? r : eldeki().then(function (k) { return k || r; }); })
+      .catch(function () { return eldeki().then(function (k) { return k || ag; }); }));
+    return;
   }
+  // diğerleri: önce önbellek, yoksa ağ (ve önbelleğe koy)
+  e.respondWith(caches.open(CACHE).then(function (c) {
+    return c.match(req, { ignoreSearch: true }).then(function (hit) {
+      if (hit) return parca(req, hit);
+      return fetch(req).then(function (r) {
+        if (r && r.status === 200 && r.type === 'basic') c.put(req, r.clone());
+        return r;
+      });
+    });
+  }));
 });

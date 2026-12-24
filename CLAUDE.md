@@ -1,34 +1,38 @@
-# Pırıl'ın Uçuş Okulu – çalışma notları
-Genel kurallar: `../CLAUDE.md`. 50 bölümlük yandan görünüşlü sapan/uçuş oyunu (Three.js r170, `vendor/three.js`; klasik `<script>`, ES module yok).
+# Pırıl'ın Uçuş Okulu: Kurtarma Ekibi – bu oyuna özel kurallar
 
-## Dosyalar (yükleme sırası)
-`vendor/three.js` → `ses.js` (SES) → `cekirdek.js` (renderer/scene/camera, D, YC, OLAY, P, CEK) → `bolumler.js` (1–25) → `bolumler_b.js` (26–30) → `bolumler_c.js` (31–35) → `bolumler_d.js` (36–40) → `bolumler_e.js` (41–45) → `bolumler_f.js` (46–50) (hepsi `window.BOLUMLER`'e ekler; bölüm sayısı hiçbir yerde sabit yazılmaz, hep `BOLUMLER.length`) → `dunya.js` (gök, tepeler, salıncak, yardımcıların görünüşü, 20 eski biyom + eklenti altyapısı `DY_EK`; `DUNYA`) → `ortam_a.js … ortam_i.js` (25 yeni biyom, 21–45: her biri `DY_EK[n] = { palet, secenek, yardimci, yardimciKur, kur(ctx), guncelle(t,dt,ctx), sok(ctx) }`) → `hava.js` (yağmur, kar, şimşek, yaprak…; `HAVA`) → `piril.js` (Pırıl ve Bilbo, kıyafetler) → `efekt.js` (yol noktaları, yıldızlar, zemine göre iniş efektleri, konfeti, final fişekleri) → `arayuz.js` (başlık, kaydırılan 50 bölümlük harita, üst gösterge, ipuçları, kavuşma düğmeleri, madalyalar) → `oyun.js` (durum akışı, çek-bırak, fizik, `window.UCUS`).
-Sayfa: `index.html`, `style.css`. PWA: `manifest.webmanifest`, `sw.js` (önek `piril-ucus-okulu-`; yeni dosya/ses eklenince `CORE`/`SESLER`'e ekle ve `CACHE` sürümünü artır), `icons/`. Sesler: `sesler/*.mp3` (61 kayıt; cümleler `ses.js` içindeki `/*SESLER*/` bloğunda, `gen_voice.py` kaydeder).
+Üst klasördeki `CLAUDE.md` geçerlidir. 24 Aralık 2026'da baştan yapıldı: sapan + devrilen kuleler + uçuş, 6 dünya × 5 = 30 bölüm. Eski 50 bölümlük oyunun kodu yalnız git geçmişindedir.
 
-## Ortak adlar
-- Durumlar `P.durum`: `bekle | cek | ucus | yuvar | don | kavus`
-- Olaylar (`OLAY.on/emit`): `basla`, `durum`, `bolum({…, biyom, hava, zeminTur, kiyafet, gece, sonBolum, bolumVeri})`, `cek`, `birak`, `kanat`, `kanatBos`, `kanatSira` (erken dokunuş sıraya alındı), `yildiz`, `sek({x,y,tur})`, `ruzgar`, `halka`, `baloncuk({x,y,i})`, `esinti({x,y,i})`, `iska`, `bilboKos({x0,x1,sure,pirilX,engel})`, `kavus({bolumIdx,yildiz,enIyiYildiz,tekAtis,bilboKos,sonBolum})`, `yeniden({birikim,alinan,toplam})`, `simsek({guc})`, `havaDindi`, `silkin({x,y,kim})`, `gucSeviye`, `salla`, `izKaydet`, `yavas`
-- `UCUS`: `yeniden()`, `yenidenSifir()`, `firlat(vx,vy,kanatlar)`, `cekBirak(dx,dy,sonucBekle,kanatSn|dizi)` (gerçek çekiş, piksel), `kanat()`, `bolum(idx)`, `bolumVeri(idx?)`, `bolumBilgi()`, `sonraki()`, `adim(sn)`, `bilgi()` (cizim, ucgen, biyom, hava…), `dene(vx,vy,kanatlar,idx,{dt,x0,y0,deneme,alinan})` (çizmeden, oyunun kendi fiziği), `otoAra(idx)`, `cocukDene(idx,tohum,sec)` / `cocukOzet(idx,n,sec)` (5 yaş taklidi: kaç denemede bütün yıldızlar), `ayar`, `yardimciAyar`.
-- `ARAYUZ`: `basla`, `baslikAcik`, `harita(ac)`, `haritaAcik`.
+## Ebeveynin istekleri (bozma)
+- Eski oyun "çok çabuk bitti, çok yardımcı oluyordu, çok dümdüzdü, bütün bölümler birbirine benziyordu". Yeni oyunda her bölümün tek cümlelik ayrı bir **fikri** vardır (`fikir`); hiçbir ikisi aynı kule ya da aynı çözüm değildir.
+- "Hem kule devirmek, arkadaşlar kurtulsun, hem uçmak olsun, yıldızlar toplansın." Havadayken **hiçbir dokunma istenmez**; kanat çırpma yok.
+- **Yalnız Pırıl uçar.** Başka uçucu, özel güç, ikinci dokunuş yok. Bilbo uçmaz; piknik örtüsünde bekler. Sapanı **Feza** çeker.
+- "Iskalayınca ceza ya da üzücü bir şey olmasın, baştan denesin. Biraz düşünsün." Uçuş hakkı bitince kule kendini yeniden kurar; kimse üzülmez.
+- Yardım az: yolun yalnız ilk %35'i noktalı, son atışın izi soluk kalır. Mıknatıs ve büyüyen isabet alanı yok. 3 kayıptan sonra Feza zayıf yeri gösterir ve ipucu eli bir kez çıkar; 5'ten sonra örnek yay. İpucu eli bunun dışında yalnız 1. bölümde görünür.
+- Grafik ölçütü Meyve Şöleni ve Dinozor Vadisi'ndeki dinozorlardır: boyalı, dolgun, ince mürekkep çizgili, iri parlak gözlü. Düz vektör, çıkartma, köşeli yaprak, plastik 3B, bıkkın yarım göz yok.
+- Ekranda oyunun adı ve rakamlar dışında yazı yok. Korku, böcek, silah, kötü karakter, ağlayan yüz yok. Çocuğun gerçek fotoğrafı kullanılmaz.
+- iPad'in üst ve alt şeridinde dokunulacak bir şey olmaz (`MV.guvenli`, denemek için `?serit`).
 
-## Bölüm verisi (`bolumler*.js`)
-- Bölüm verisi (`bolumler*.js`):
-  `no, ad, altAd, tema, hedef{x,y}, cali, kanatHak, yildizYer[5], cozum{cekis,aci,kanat}` + yardımcılar: `mantarlar, bulutlar, niluferler (+dere), ruzgarlar, halkalar, baloncuklar[{x,y,r}], esintiler[{x,y,w,h,guc}]` + görünüş: `biyom` (1–45), `gece`, `hava` (`yagmur|firtina|gunesliyagmur|kar|karhafif|yaprak|cicek|kum|sis|seker|yildiztozu|isilti`), `zeminTur` (`cim|islak|kar|buz|kum|seker|ay|bulut`), `kiyafet` (`atki|yagmurluk|gunes|uzay|cicektaci|parti|pelerin`). Eksik/bilinmeyen alanlarda hiçbir dosya çökmez.
-- Kanat hakkı: 1–2: 0, 3–7: 1, 8–13: 2, 14–22: 3, 23–25: 4, 26–50: 3–4.
-- Baloncuk: değince hangi yönden gelirse gelsin yukarı-ileri fırlatır (bir uçuşta bir kez). Esinti: içindeyken ileri iter, düşüşü yavaşlatır.
+## Dosyalar
+Klasik `<script>`, ad alanı `MV`. Sıra: `index.html` → `lib/three.js`, `src/cekirdek.js`, `src/yukle.js` (gerisinin listesi).
+- **Motor:** `cekirdek.js` (olay hattı, döngü, model yükleme, internetsiz kayıt), `goruntu.js` (boya, mürekkep çizgisi), `kamera.js`, `fizik.js` + `kati.js` (belirlenimci fizik: aynı çekiş hep aynı sonuç), `sapan.js`, `oyun.js` (akış), `hiz.js` (yalnız iPad'de hafifletme).
+- **Görünüş:** `blok.js`, `duzenek.js` (mantar, rüzgâr, ip, kapı, halka…), `efekt.js`, `yer_<dünya>.js`, `kar_<ad>.js` + `model/<ad>.js`.
+- **Bölümler:** `bolum1.js`…`bolum6.js`, denetim kapısı `bolumler.js`.
+- **Arayüz:** `src/arayuz.js`, `arayuz.css`, `resim/`, `icons/`. Yükleme ekranı `index.html` içinde gömülüdür.
+- **Ses:** `src/ses.js`; `sesler/anlatici.js` (`gen_voice.py` üretir), `sesler/efekt.js` ve `muzik_*.js` (`sesler/uretim/`).
+Olay adları: `bolum cek birak ucus tepe carp kir zipla ruzgar portal dugme kopar yildiz pop indi sakin siradaki tekrar kurtuldu dunyaBitti yardim cokus` ve düğmelerden `basla menu durdur devam harita sonraki yeniden ayar arayuz`.
 
-## Feza için bağışlamalar (`oyun.js`) — bozma
-- Kaybetmek yok. Yıldızlar bölüm içinde BİRİKİR: ıskada da "bir daha"da da alınan yıldızlar kalır; çocuk yalnız eksikleri toplar. Beşini tek uçuşta almak ayrı bir başarıdır (`kavus.tekAtis` → gökkuşağı madalya).
-- "Bilbo koşar": Pırıl Bilbo'nun önünde 7 m / arkasında 5 m içinde durursa Bilbo koşup gelir, kavuşma sayılır (arada dere varsa yok).
-- Gizli yardım: bölümdeki deneme sayısı arttıkça yıldız toplama/çekim ve kavuşma alanı büyür. Erken kanat dokunuşu sıraya alınır, yere değdikten 0.2 sn içindeki geç dokunuş da sayılır.
-- Tasarım ölçütü: her bölümde gerçek parmak çekişiyle tek atışta 5 yıldız + kavuşma mümkün; `UCUS.cocukOzet(idx, 40)` ile 5 denemede bütün yıldızlar ≥ %85 hedeflenir. 1–25'in uçuş fiziği (yerçekimi, fırlatma, kanat, sekme) değiştirilmez.
+## Bölüm yazarken
+- `{no, dunya, biyom, fikir, ucus, arkadas, yildiz, blok, duzenek, cozum, soz}`. Fizik ayarı ya da blok değişirse 30 bölümün hepsi yeniden denenmeli: `MV.bolumDenetle(no)` (sorun listesi), `MV.dene(no)` (yazılı çözüm), `MV.cocuk(no, 40)` (kaç turda bitiyor).
+- Hedef: 1. dünya 1 tur, 2. dünya 2, 3–4. dünya 2–3, 5–6. dünya 3–4 tur; hiçbirinde "hiç bitiremeyen" %10'u geçmesin.
+- `soz` düşündürür, çözümü söylemez. Kayıtlı anahtar yazılmamışsa `ses.js`'teki `FIKIR` listesi kullanılır.
 
-## Görünüş kuralları
-- Ekranda oyunun adı dışında yazı yok (rakam olur). Korkutucu şey ve böcek yok; fırtına yumuşak (uzak şimşek, tatlı gök gürültüsü), kavuşunca güneş açar.
-- Pırıl, yıldızlar ve yardımcılar her ortamda rahat seçilmeli; süsler zıplatan yardımcılara benzememeli; hava parçacıkları yıldız sarısı olmamalı.
-- Bütçe (M1 iPad Pro): bölüm başına ≤ 120 çizim çağrısı, ≤ 340 bin üçgen (`UCUS.bilgi()`); gölge haritası, son işlem yok; bölüm değişince her şey sökülür (`dispose`).
+## Kayıt
+`localStorage`: `pirilKurtarma1` (açık bölüm, en iyi yıldızlar, ses ayarı) ve `pirilSoz` (bir kez söylenen tanıtımlar). Eski oyunun `feza_piril_ucus_…` anahtarlarına dokunulmaz. `?sessiz` iken hiçbir şey kaydedilmez.
 
-## Test
-`index.html?sessiz` (her zaman), `&atla` başlığı geçer, `&oto` kendisi fırlatıp kavuşur, `&hiz=N`, `&bolum=N` (1–50), `&hepsiacik`, `&sw0` service worker'ı kapatır.
-Ekranlar: 1194×834, 834×1194, 1024×768, 768×1024. Düğmeler kenardan ≥5vh içeride.
-Gönderme: yalnız ebeveyn "yükle" deyince `yayinla.command` (depo `goktugkarpat/piril-ucus-okulu`, doğrudan main).
+## İnternetsiz çalışma
+Dosya değişince `python3 tools/sw_uret.py` (`yayinla.command` kendisi yapar). Önek `piril-ucus-okulu-` eski oyunla aynıdır: güncellenen iPad'de eski önbellek silinir, öteki oyunlarınkine dokunulmaz. Biçem dosyasının adı bu yüzden `arayuz.css`: eski sürüm `style.css`'i kendi önbelleğinden verip yeni ekranı bozardı.
+
+## Denemek
+`index.html?sessiz&sw0` her zaman sessiz. `&atla` menüyü geçer, `&bolum=N`, `&oto` yazılı çözümü oynar, `&acik=N` N. bölüme kadar açık, `&hepsi` hepsi açık, `&harita` haritayla başlar, `&ipad` / `&pc` ayarı zorlar, `&serit` şeritleri gösterir, `&acilis` yükleme ekranını gösterir, `&denetle` gölgelendirici hatalarını yazar. `&seskayit`: sesi hoparlöre vermeden çalıştırır, `MV.ses.gunluk` söylenenleri tutar.
+Boylar: 1366×1024 (esas), 1194×834, 844×390, 834×1194.
+Yayın yalnız ebeveyn "yükle" deyince: `yayinla.command` (depo `goktugkarpat/piril-ucus-okulu`, doğrudan `main`).
