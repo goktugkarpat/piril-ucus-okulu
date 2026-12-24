@@ -56,7 +56,12 @@ yağmurda sarı şapka, çölde hasır şapka, ayda uzay başlığı.
 | ![Karlı Köy](ekran/karli_koy.jpg) | ![Fırtına Tepesi](ekran/firtina_tepesi.jpg) |
 | ![Sakura Gecesi](ekran/sakura_gecesi.jpg) | ![Ay Yüzeyi](ekran/ay_yuzeyi.jpg) |
 
-![Gök Şatosu](ekran/gok_satosu.jpg)
+| | |
+|---|---|
+| ![Gök Şatosu (39)](ekran/gok_satosu.jpg) | ![Balon Vadisi (41)](ekran/balon_vadisi.jpg) |
+| ![Su Altı Krallığı (44)](ekran/su_alti.jpg) | ![Gökkuşağı Şelalesi (46)](ekran/selale.jpg) |
+
+![50. bölüm: Büyük Gökkuşağı Karnavalı](ekran/karnaval.jpg)
 
 Eski bölümlerin de kendi görünüşü vardır: çayır, lavanta tarlası, kiraz bahçesi, mercan kıyısı, kristal vadi, sonbahar ormanı, kuzey ışıklı gece…
 Son bölüm havai fişekli büyük bir kutlamayla biter; ardından toplam yıldızları gösteren kupa kartı gelir.
@@ -82,13 +87,13 @@ Her biri ilk kez göründüğü bölümde tek başına ve kolay bir yerde tanıt
 - **İnternette:** https://goktugkarpat.github.io/piril-ucus-okulu/
 - **iPad'de uygulama gibi (önerilen):**
   1. iPad'de **Safari**'yi aç ve yukarıdaki adrese git.
-  2. Üstteki **Paylaş** düğmesine dokun (kutudan çıkan ok).
+  2. **Paylaş** düğmesine dokun (kutudan yukarı çıkan ok).
   3. Listeden **Ana Ekrana Ekle**'yi seç, sonra **Ekle**'ye dokun.
-  4. Ana ekranda Pırıl'ın simgesi belirir; ona dokununca oyun tam ekran, uygulama gibi açılır.
-  5. Bir kez açıldıktan sonra **internetsiz de çalışır** (uçakta, arabada).
+  4. Ana ekrandaki simgeye dokununca oyun tam ekran, uygulama gibi açılır.
+  5. İlk açılışta internet gerekir; dosyalar indikten sonra **internetsiz de çalışır**.
 - **Bilgisayarda:** klasördeki `index.html` dosyasına çift tıkla. Kurulum gerekmez.
 - **Sessiz açma:** adresin sonuna `?sessiz` ekle.
-- **Yeni sürüm gelince:** oyunu kapatıp yeniden aç; internet varken kendiliğinden güncellenir.
+- **Yeni sürüm gelince:** internet varken oyunu kapatıp yeniden aç; kendiliğinden güncellenir.
 
 ## Nasıl oynanır
 
