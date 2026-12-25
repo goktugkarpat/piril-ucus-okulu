@@ -1,9 +1,9 @@
-/* Pırıl'ın Uçuş Okulu — internetsiz çalışma (service worker). tools/sw_uret.py yazar; elle değiştirme.
+/* Feza-Pırıl Uçuş Okulu — internetsiz çalışma (service worker). tools/sw_uret.py yazar; elle değiştirme.
    index.html önce ağdan (güncel kalsın), diğer dosyalar önce önbellekten.
    Eski önbellekleri silerken YALNIZ 'piril-ucus-okulu-' ile başlayanları siler (aynı sitedeki diğer oyunlara dokunmaz). */
 'use strict';
 const PREFIX = 'piril-ucus-okulu-';
-const CACHE = PREFIX + 'v3d8f2641ad';
+const CACHE = PREFIX + 'v9db9b70581';
 const DOSYALAR = [
   './',
   'arayuz.css',

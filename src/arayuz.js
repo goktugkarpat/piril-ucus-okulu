@@ -23,6 +23,7 @@
 
   /* ---------- harfler ve rakamlar: kalın çizgi iskeletleri · taban y=100 ---------- */
   var HARF = {
+    F: [58, 'M12 100V14H50M12 56H42'], e: [60, 'M11 66H51C51 44 44 31 31 31C17 31 9 46 9 66C9 88 18 100 33 100C42 100 48 97 53 91'], z: [58, 'M10 35H48L10 97H50'], a: [64, 'M53 32V100M53 66C53 46 45 31 31 31C17 31 9 46 9 66C9 86 17 100 31 100C45 100 53 86 53 66'], '-': [44, 'M10 64H34'],
     P: [64, 'M12 100V14H32C60 14 60 58 32 58H14'], 'ı': [24, 'M12 34V100'], r: [46, 'M11 100V33M11 62C13 42 24 31 41 34'], l: [34, 'M12 10V84C12 95 17 100 27 100'], "'": [20, 'M12 9L9 27'], n: [64, 'M11 100V32M11 62C13 42 22 31 35 31C48 31 54 41 54 57V100'],
     U: [76, 'M12 14V64C12 88 22 100 38 100C54 100 64 88 64 64V14'], 'ç': [60, 'M52 42C47 34 41 31 33 31C17 31 9 46 9 66C9 88 18 100 33 100C42 100 48 97 53 91', 'M33 100V112C47 113 46 131 26 129'],
     u: [64, 'M10 32V72C10 92 18 100 30 100C44 100 53 88 53 70M53 32V100'], 'ş': [60, 'M51 42C46 34 40 31 32 31C19 31 11 37 11 47C11 66 51 61 51 82C51 94 43 100 31 100C21 100 13 97 8 90', 'M31 100V112C45 113 44 131 24 129'], O: [92, ''], k: [58, 'M11 10V100M49 32L14 69M26 58L51 100'], ' ': [34, '']
@@ -78,7 +79,7 @@
   }
 
   /* ---------- başlık ---------- */
-  var SATIR = [["Pırıl'ın Uçuş Okulu"], ["Pırıl'ın", 'Uçuş Okulu'], ["Pırıl'ın", 'Uçuş', 'Okulu']], RENK = 'mor pembe turuncu sari yesil kirmizi mavi deniz turuncu yesil mavi pembe sari mor deniz turuncu kirmizi yesil'.split(' '), kurulu = -1;
+  var SATIR = [["Feza-Pırıl Uçuş Okulu"], ['Feza-Pırıl', 'Uçuş Okulu'], ['Feza-Pırıl', 'Uçuş', 'Okulu']], RENK = 'mor pembe turuncu sari yesil kirmizi mavi deniz turuncu yesil mavi pembe sari mor deniz turuncu kirmizi yesil'.split(' '), kurulu = -1;
   var gen = function (s) { var t = 0; for (var i = 0; i < s.length; i++) t += HARF[s[i]][0] + 4; return (t + 16) / 100; };
   function baslikKur(j) {
     if (j === kurulu) return; kurulu = j; el.baslik.innerHTML = ''; var n = 0;
@@ -193,7 +194,7 @@
     kok = document.getElementById('arayuz'); if (!kok) return; kok.innerHTML = ''; olc();
     yap('ust', 'ust', kok); yap('hak', 'hak', el.ust); yap('ark', 'ark', el.ust); var s = yap(null, 'sagu', el.ust); yap('yil', 'yil', s); dugme(s, 'dur', resim('d_dur'), 'Durdur', function () { MV.olay('durdur', {}); });
     yap('el', 'el', kok); yap('elH', 'elh', el.el); yap('elL', 'ell', el.el); yap('elR', 'elr', el.el, resim('el')); await MV.nefes();
-    yap('menu', 'ek menu', kok); yap('baslik', 'baslik', el.menu); el.baslik.setAttribute('role', 'heading'); el.baslik.setAttribute('aria-label', "Pırıl'ın Uçuş Okulu"); var o = yap(null, 'orta', el.menu); dugme(o, 'yan hrt', resim('d_harita'), 'Harita', function () { haritaAc(); }); dugme(o, 'oynat', resim('d_oynat'), 'Oyna', function () { basla(simdiki()); }); dugme(o, 'yan ayr', resim('d_ayar'), 'Ayarlar', function () { ayarAc(true); }); await MV.nefes();
+    yap('menu', 'ek menu', kok); yap('baslik', 'baslik', el.menu); el.baslik.setAttribute('role', 'heading'); el.baslik.setAttribute('aria-label', "Feza-Pırıl Uçuş Okulu"); var o = yap(null, 'orta', el.menu); dugme(o, 'yan hrt', resim('d_harita'), 'Harita', function () { haritaAc(); }); dugme(o, 'oynat', resim('d_oynat'), 'Oyna', function () { basla(simdiki()); }); dugme(o, 'yan ayr', resim('d_ayar'), 'Ayarlar', function () { ayarAc(true); }); await MV.nefes();
     yap('son', 'ek son', kok); var u = yap(null, 'sust', el.son); yap('sonMad', 'smad', u); yap(null, 'kur', u, resim('kurdele')); yap('sonY', 'sonY', u); var a = yap(null, 'alt', el.son); dugme(a, 'kck', resim('d_tekrar'), 'Yeniden', function () { kilitle(1); MV.olay('yeniden', {}); }); dugme(a, 'ile', resim('d_ileri'), 'Sonraki', ileri); dugme(a, 'kck', resim('d_harita'), 'Harita', function () { haritaAc(true); }); await MV.nefes();
     yap('durak', 'ek durak', kok); var p = yap(null, 'kart', el.durak); dugme(p, 'devam', resim('d_devam'), 'Devam', function () { if (mod === 'menu') ayarAc(false); else MV.olay('devam', {}); }); var sg = yap(null, 'sag', p); surgu(sg, 'muzik', '#a26cf2', 'Müzik'); surgu(sg, 'ses', '#ff5a7d', 'Anlatıcı'); surgu(sg, 'efekt', '#ff9f1c', 'Efekt'); var ik = yap(null, 'ikili', p); dugme(ik, 'kck', resim('d_tekrar'), 'Yeniden', function () { kilitle(1); MV.olay('yeniden', {}); }); dugme(ik, 'kck', resim('d_harita'), 'Harita', function () { haritaAc(true); });
     yap('harita', 'harita', kok); el.harita.inert = true; await MV.nefes(0); hazir = true; modYaz(dr.mod); boyut();

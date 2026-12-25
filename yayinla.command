@@ -1,8 +1,8 @@
 #!/bin/bash
 # Çift tıkla: bu klasördeki oyunu olduğu gibi GitHub'a gönderir (Dropbox'taki hâli = GitHub'daki hâli).
 # Bütün oyunlarda aynı dosyadır; yalnız aşağıdaki üç satır oyuna göre değişir. Gönderilmeyecek dosyalar .gitignore'da yazar.
-DEPO='goktugkarpat/piril-ucus-okulu'
-AD='Pırıl'\''ın Uçuş Okulu'
+DEPO='goktugkarpat/feza-piril-ucus-okulu'
+AD='Feza-Pırıl Uçuş Okulu'
 ON_ADIM='python3 tools/sw_uret.py'
 
 cd "$(dirname "$0")" || exit 1

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pırıl'ın Uçuş Okulu: Kurtarma Ekibi – anlatıcı sözlerini kaydeder → sesler/anlatici.js (mp3, base64; file:// altında da çalışır).
+"""Feza-Pırıl Uçuş Okulu: Kurtarma Ekibi – anlatıcı sözlerini kaydeder → sesler/anlatici.js (mp3, base64; file:// altında da çalışır).
 
 YÖNTEM: bilgisayarda çalışan açık model; hiçbir metin internete gitmez. Ses, Dinozor Vadisi ve Meyve Şöleni'ndeki anlatıcının AYNISIDIR.
   Model : openbmb/VoxCPM2 (Apache-2.0)

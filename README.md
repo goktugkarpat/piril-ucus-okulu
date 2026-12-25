@@ -1,11 +1,11 @@
-# Pırıl'ın Uçuş Okulu: Kurtarma Ekibi 🐉⭐
+# Feza-Pırıl Uçuş Okulu: Kurtarma Ekibi 🐉⭐
 
 5 yaşındaki Feza için yapılmış, Türkçe seslendirmeli, çizgi roman görünüşlü, üç boyutlu bir uçuş ve kule devirme oyunu.
 Mor bebek ejderha **Pırıl** uçmayı yeni öğreniyor. **Feza** sapanı geriyor, Pırıl fırlıyor, kuleler devriliyor ve baloncukların içinde
 kalan arkadaşlar kurtuluyor. Köpek **Bilbo** piknik örtüsünde hepsini bekliyor.
 Kaybetmek, ceza ya da süre baskısı yok; ıskalayınca Pırıl gülerek silkinir, kule kendini yeniden kurar. Okuma bilmek gerekmez.
 
-**Oyna:** https://goktugkarpat.github.io/piril-ucus-okulu/
+**Oyna:** https://goktugkarpat.github.io/feza-piril-ucus-okulu/
 
 ![Açılış ekranı](ekran/baslik.jpg)
 
@@ -46,7 +46,7 @@ Bütün kuleler gerçekten devrilir; hiçbiri ötekine benzemez. Bazılarında �
 
 ## Nasıl açılır
 
-- **İnternette:** https://goktugkarpat.github.io/piril-ucus-okulu/
+- **İnternette:** https://goktugkarpat.github.io/feza-piril-ucus-okulu/
 - **iPad'de uygulama gibi (önerilen):**
   1. iPad'de **Safari**'yi aç ve yukarıdaki adrese git.
   2. **Paylaş** düğmesine dokun (kutudan yukarı çıkan ok).

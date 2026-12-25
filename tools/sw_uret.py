@@ -29,7 +29,7 @@ def dosyalar():
     return sorted(set(out), key=lambda x: (x not in KOK, x))
 
 
-SABLON = r"""/* Pırıl'ın Uçuş Okulu — internetsiz çalışma (service worker). tools/sw_uret.py yazar; elle değiştirme.
+SABLON = r"""/* Feza-Pırıl Uçuş Okulu — internetsiz çalışma (service worker). tools/sw_uret.py yazar; elle değiştirme.
    index.html önce ağdan (güncel kalsın), diğer dosyalar önce önbellekten.
    Eski önbellekleri silerken YALNIZ 'piril-ucus-okulu-' ile başlayanları siler (aynı sitedeki diğer oyunlara dokunmaz). */
 'use strict';

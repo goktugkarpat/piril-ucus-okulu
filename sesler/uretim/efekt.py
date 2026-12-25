@@ -1,4 +1,4 @@
-"""Pırıl'ın Uçuş Okulu – bütün efektler → sesler/efekt.js     python efekt.py [--tayf]
+"""Feza-Pırıl Uçuş Okulu – bütün efektler → sesler/efekt.js     python efekt.py [--tayf]
 Sapan, malzemeler (tahta, buz, taş, jöle, bulut, balon), çöküş, düzenekler, karakterler, kutlama, arayüz, dünya esintileri. Hepsi hesapla üretilir (dış kayıt yok)."""
 from yapi import *
 E = {}

@@ -1,4 +1,4 @@
-# Pırıl'ın Uçuş Okulu: Kurtarma Ekibi – bu oyuna özel kurallar
+# Feza-Pırıl Uçuş Okulu: Kurtarma Ekibi – bu oyuna özel kurallar
 
 Üst klasördeki `CLAUDE.md` geçerlidir. 24 Aralık 2026'da baştan yapıldı: sapan + devrilen kuleler + uçuş, 6 dünya × 5 = 30 bölüm. Eski 50 bölümlük oyunun kodu yalnız git geçmişindedir.
 
@@ -30,9 +30,9 @@ Olay adları: `bolum cek birak ucus tepe carp kir zipla ruzgar portal dugme kopa
 `localStorage`: `pirilKurtarma1` (açık bölüm, en iyi yıldızlar, ses ayarı) ve `pirilSoz` (bir kez söylenen tanıtımlar). Eski oyunun `feza_piril_ucus_…` anahtarlarına dokunulmaz. `?sessiz` iken hiçbir şey kaydedilmez.
 
 ## İnternetsiz çalışma
-Dosya değişince `python3 tools/sw_uret.py` (`yayinla.command` kendisi yapar). Önek `piril-ucus-okulu-` eski oyunla aynıdır: güncellenen iPad'de eski önbellek silinir, öteki oyunlarınkine dokunulmaz. Biçem dosyasının adı bu yüzden `arayuz.css`: eski sürüm `style.css`'i kendi önbelleğinden verip yeni ekranı bozardı.
+Dosya değişince `python3 tools/sw_uret.py` (`yayinla.command` kendisi yapar). Oyunun adı ve adresi 25 Aralık 2026'da `feza-piril-ucus-okulu` oldu (ebeveyn), önbellek öneki bilerek eski kaldı. Önek `piril-ucus-okulu-` eski oyunla aynıdır: güncellenen iPad'de eski önbellek silinir, öteki oyunlarınkine dokunulmaz. Biçem dosyasının adı bu yüzden `arayuz.css`: eski sürüm `style.css`'i kendi önbelleğinden verip yeni ekranı bozardı.
 
 ## Denemek
 `index.html?sessiz&sw0` her zaman sessiz. `&atla` menüyü geçer, `&bolum=N`, `&oto` yazılı çözümü oynar, `&acik=N` N. bölüme kadar açık, `&hepsi` hepsi açık, `&harita` haritayla başlar, `&ipad` / `&pc` ayarı zorlar, `&serit` şeritleri gösterir, `&acilis` yükleme ekranını gösterir, `&denetle` gölgelendirici hatalarını yazar. `&seskayit`: sesi hoparlöre vermeden çalıştırır, `MV.ses.gunluk` söylenenleri tutar.
 Boylar: 1366×1024 (esas), 1194×834, 844×390, 834×1194.
-Yayın yalnız ebeveyn "yükle" deyince: `yayinla.command` (depo `goktugkarpat/piril-ucus-okulu`, doğrudan `main`).
+Yayın yalnız ebeveyn "yükle" deyince: `yayinla.command` (depo `goktugkarpat/feza-piril-ucus-okulu`, doğrudan `main`).
