@@ -17,12 +17,15 @@
 
   const DURUL = { bas: 1.5, sure: 1.5, k: .8, daire: 2.2, ip: 2.4, zip: .3, son: 4.5 }; // atış sonrası durulma (sn; sönüm gücü: k buz, daire yuvarlananlar, ip asılılar; devrilen parça sönmez, ağır çekim gibi durmasın)
 
+  /* ek düzenekler (duz7.js…duz12.js): MV.DUZ[t] = { kur(D,o,d,yer,kutu,cokgen), adim(D,o,u), carp(D,o,k,d), sabitCiz } — hepsi belirlenimci; zaman yalnız this.t / ucusT ile akar */
+  const EK = MV.DUZ = MV.DUZ || {};
+
   class Dunya {
     constructor(veri, olay) { this.veri = veri; this._o = olay || (() => { }); this.sessizce = false; this.adimSay = 0; this.kuyruk = []; this.kur(); this.yukle(this.yerlesim(veri)); }
     olay(ad, v) { if (!this.sessizce) this._o(ad, v); }
     /* ---------- kurulum ---------- */
     kur() {
-      const v = this.veri; this.e = new Alan({ g: G, carp: (A, B, vn, x, y) => this.carpisma(A, B, vn, x, y) });
+      const v = this.veri; this.G = G * (v.cekim || 1); this.zk = 1 / Math.sqrt(v.cekim || 1); /* zk: az çekimde her şey ağır ağır iner, bekleme süreleri bununla uzar */ this.e = new Alan({ g: this.G, carp: (A, B, vn, x, y) => this.carpisma(A, B, vn, x, y) });
       this.t = 0; this.blok = []; this.ark = []; this.duz = []; this.ip = []; this.pim = []; this.yildiz = (v.yildiz || []).map(([x, y], i) => ({ i, x, y, alindi: false })); this.yildizSay = 0; this.kurtulan = 0; this.ucan = null; this.ucusT = 0; this.durgun = 0; this.sakin = this.dingin = true; this.bos = this.dinT = 0; this.atisSay = 0; this.kuyruk.length = 0; this.grupNo = 0;
       this.zemin = this.koy(new Govde({ parca: [kutu(400, 20)], x: 20, y: -10, sabit: true, sur: .75, mv: { tur: 'zemin' } }));
       (v.blok || []).forEach(b => this.blokEkle(b)); (v.duzenek || []).forEach((d, i) => this.duzenekEkle(d, i));
@@ -50,6 +53,7 @@
     duzenekEkle(d, i) {
       const o = { i, t: d.t, v: d, acik: 0, g: null, vuruldu: -9 }; this.duz.push(o);
       const yer = (P, ek) => { const g = new Govde(Object.assign({ parca: [P], sabit: true, sur: .6, mv: { tur: 'duzenek', o } }, ek)), a = (d.a || 0) * RAD, c = Math.cos(a), s = Math.sin(a); g.git(d.x + g.kx * c - g.ky * s, d.y + g.kx * s + g.ky * c, a); o.g = this.koy(g); };
+      if (EK[d.t]) { if (EK[d.t].kur) EK[d.t].kur(this, o, d, yer, kutu, cokgen); return; }
       if (d.t === 'mantar') { d.w = d.w || 2.4; d.h = d.h || d.w * .7; const w = d.w, h = d.h, V = [[-w * .22, -h / 2], [w * .22, -h / 2]]; for (let k = 0; k <= 12; k++) { const q = Math.PI * k / 12; V.push([Math.cos(q) * w / 2, -h * .05 + Math.sin(q) * h * .55]); } yer(cokgen(V), { zip: .55 }); }
       else if (d.t === 'buzpist') { d.w = d.w || 6; d.h = d.h || .5; yer(kutu(d.w, d.h), { sur: .004 }); }
       else if (d.t === 'kapi') { d.w = d.w || .7; d.h = d.h || 4; yer(kutu(d.w, d.h), { sur: .4 }); }
@@ -84,7 +88,7 @@
     aksli(b) { for (const p of this.pim) if (!p.yok && p.b === b && !p.sabit) return true; return false; }
     /* Pırıl durduktan sonra parçalar doğal biçimde durulur: önce sekme ve sallanma, sonra yuvarlanma ve buzda kayma söner; aşağı düşüş hiç yavaşlamaz, kimse havada kalmaz */
     durult() {
-      const s = this.bos += DT, q = kis((s - DURUL.bas) / DURUL.sure, 0, 1) * (1 + Math.max(0, s - 4) * 1.5), i = kis(s / .5, 0, 1) * DURUL.ip; this.e.zipK = 1 - kis((s - DURUL.zip) / .6, 0, 1);
+      const s = (this.bos += DT) / this.zk, q = kis((s - DURUL.bas) / DURUL.sure, 0, 1) * (1 + Math.max(0, s - 4) * 1.5), i = kis(s / .5, 0, 1) * DURUL.ip; this.e.zipK = 1 - kis((s - DURUL.zip) / .6, 0, 1);
       for (const b of this.blok) { const g = b.g; if (!b.canli || g.sabit || g.uyku) continue; const as = this.asili(b), f = q * (b.v.b === 'top' || b.v.b === 'tekerlek' ? DURUL.daire : g.sur < .1 ? DURUL.k : 0), k = 1 / (1 + (as || b.v.m === 'balon' ? Math.max(f, i) : f) * DT); g.vx *= k; g.w *= this.aksli(b) ? (g.temas ? 1 : 1 / (1 + 5 * DT)) : k; if (g.vy > 0 || as && !this.balonlu(b)) g.vy *= k; }
     }
     hepsiniUyandir() { for (const b of this.e.G) b.uyan(); }
@@ -99,6 +103,7 @@
         if (m.tur === 'blok' && o.canli) { const mz = MALZEME[o.v.m] || MALZEME.tahta; if (o.can < Infinity && k.g > mz.esik) { o.can -= (k.g - mz.esik) * (pir || o.v.m !== 'tahta' ? 1 : .35); /* tahta kendi düşüşünde zor kırılır: devrilme görünsün */ if (o.can <= 0) this.kirilacak(o, k, pir); } if (!o.canli) continue; if (o.v.m === 'jole' && k.vn > 4) this.olay('zipla', { x: k.x, y: k.y, blok: o.i, jole: true, piril: pir }); }
         else if (m.tur === 'arkadas' && !o.kurtuldu) { if (d.tur === 'piril' ? k.vn > 1 : d.tur === 'zemin' ? !o.yerde || k.vn > 3 : k.vn > 4.4) this.pat(o); }
         else if (m.tur === 'duzenek' && o.t === 'dugme') { if (!o.acik && (d.tur === 'piril' ? k.vn > 1 : k.g > 1.1)) this.bas(o); }
+        else if (m.tur === 'duzenek' && EK[o.t]) { if (EK[o.t].carp) EK[o.t].carp(this, o, k, d, d === k.a ? k.A : k.B); }
         else if (m.tur === 'duzenek' && o.t === 'mantar') { const g = d === k.a ? k.A : k.B; if (g.sabit) continue; const an = (o.v.a || 0) * RAD, ux = -Math.sin(an), uy = Math.cos(an), rx = g.x - o.v.x, ry = g.y - o.v.y; if ((rx * ux + ry * uy) > Math.abs(rx * uy - ry * ux) * .35) { const q = o.v.guc || 15, i = g.vx * ux + g.vy * uy; g.vx += (q - i) * ux; g.vy += (q - i) * uy; o.vuruldu = this.t; this.olay('zipla', { x: k.x, y: k.y, duzenek: o.i, piril: g.mv.tur === 'piril' }); } }
       }
       const bl = k.a.tur === 'blok' ? k.a.o : k.b.tur === 'blok' ? k.b.o : null, sid = kis(k.g / 14, 0, 1);
@@ -116,8 +121,9 @@
     /* ---------- bir adım ---------- */
     tek() {
       const u = this.ucan;
-      for (const b of this.blok) if (b.canli && b.v.m === 'balon' && !b.g.uyku && !b.g.sabit) b.g.fy += (b.g.m + (b.v.kaldir || 1.6)) * G; // kaldir: kaç birim tahta ağırlığı kaldırır
+      for (const b of this.blok) if (b.canli && b.v.m === 'balon' && !b.g.uyku && !b.g.sabit) b.g.fy += (b.g.m + (b.v.kaldir || 1.6)) * this.G; // kaldir: kaç birim tahta ağırlığı kaldırır
       for (const d of this.duz) {
+        if (EK[d.t]) { if (EK[d.t].adim) EK[d.t].adim(this, d, u, DT); continue; }
         if (d.t === 'ruzgar') { const v = d.v, ax = Math.cos(v.a * RAD) * v.guc, ay = Math.sin(v.a * RAD) * v.guc, f = (g, k) => { const X = g.x - v.x, Y = g.y - v.y, c = ax / v.guc, s = ay / v.guc; if (Math.abs(X * c + Y * s) < v.w / 2 && Math.abs(-X * s + Y * c) < v.h / 2) { g.fx += ax * k * g.m; g.fy += ay * k * g.m; return true; } return false; };
           if (u) { const ic = f(u.g, 1); if (ic && !d.icinde) this.olay('ruzgar', { x: u.g.x, y: u.g.y, duzenek: d.i }); d.icinde = ic; }
           for (const b of this.blok) if (b.canli && !b.g.uyku && (b.v.m === 'bulut' || b.v.m === 'balon')) f(b.g, .7); }
@@ -137,11 +143,11 @@
         for (const i of this.ip) if (!i.koptu && i.kopar) { const p = this.uclar(i), dx = p.bx - p.ax, dy = p.by - p.ay, l = dx * dx + dy * dy || 1, q = kis(((x - p.ax) * dx + (y - p.ay) * dy) / l, 0, 1); if (Math.hypot(p.ax + dx * q - x, p.ay + dy * q - y) < R * .85) this.kopar(i); }
         for (const d of this.duz) if (d.t === 'portal') { d.bekle -= DT; if (d.bekle > 0) continue; const v = d.v; if (this.gec(u, d, v.x, v.y, v.a, v.x2, v.y2, v.a2, x, y) || this.gec(u, d, v.x2, v.y2, v.a2, v.x, v.y, v.a, x, y)) break; }
         if (u.degdi) { if (h < .9) u.yavas += DT; else u.yavas = 0; }
-        if (u.yavas > .3 || (u.degdi && this.ucusT - u.degdi > 4.2) || x > 62 || x < -14 || this.ucusT > 9) { u.bitti = true; u.x = x; u.y = y; this.ucan = null; this.cikar(u.g); this.olay('ucusBitti', { x, y }); }
+        if (u.yavas > .3 || (u.degdi && this.ucusT - u.degdi > 4.2 * this.zk) || x > 62 || x < -14 || this.ucusT > 9 * this.zk) { u.bitti = true; u.x = x; u.y = y; this.ucan = null; this.cikar(u.g); this.olay('ucusBitti', { x, y }); }
       }
       for (const b of this.blok) if (b.canli && !b.g.sabit && (b.g.x > 75 || b.g.x < -20 || b.g.y > 45)) { b.canli = false; for (const i of this.ip) if (!i.koptu && (i.yuk === b || i.balon === b)) this.kopar(i, true); this.e.cikar(b.g); this.olay('gitti', { blok: b.i }); }
       if (!this.ucan) { // sakin: oyun sürebilir (Pırıl geri döner; bekledikçe ufak hareketler önemsizleşir, büyük çöküş hep izlenir) · dingin: her parça gerçekten durdu; arada fizik arkada işlemeyi sürdürür
-        this.durgun = this.enHizli() < .35 + Math.max(0, this.bos - .6) * (this.atisSay >= (this.veri.ucus || 3) ? .5 : 1.1) ? this.durgun + DT : 0; if (!this.sakin && (this.durgun > .25 || this.bos > DURUL.son)) { this.sakin = true; this.olay('sakin', {}); }
+        this.durgun = this.enHizli() < .35 + Math.max(0, this.bos - .6) * (this.atisSay >= (this.veri.ucus || 3) ? .5 : 1.1) ? this.durgun + DT : 0; if (!this.sakin && (this.durgun > .25 || this.bos > DURUL.son * this.zk)) { this.sakin = true; this.olay('sakin', {}); }
         this.dinT = this.enHizli(true) < .12 ? this.dinT + DT : 0; if (this.sakin && (this.dinT > .3 || this.bos > 10)) this.dingin = true;
       }
       return !this.sakin;

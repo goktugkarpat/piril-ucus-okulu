@@ -78,3 +78,36 @@ def yayli(m, sn=2.9):
     f = hz(m); t = T(sn); y = np.zeros(len(t))
     for d in (-.006, 0, .0065): y += sum(np.sin(2 * np.pi * f * (1 + d) * k * t + k * 1.7 + d * 900) / k ** 1.9 for k in range(1, 7))
     return kenar(lp(y, 1500) * np.clip(t / .45, 0, 1) * np.clip((sn - t) / .9, 0, 1) ** 1.3, .01, .1)
+# ---- 31–60. bölümlerin çalgıları (yeni altı dünya; yukarıdakilere dokunma: eski müzikler aynı kalsın)
+def ksilofon(m, g=.7):
+    """oyuncak ksilofon: kuru, kısa, tok"""
+    f = hz(m); t = T(.6); y = sum(a * np.sin(2 * np.pi * f * k * t) * np.exp(-t * dd) for k, a, dd in ((1, 1, 9), (3.0, .22 * g + .05, 20), (6.1, .10 * g, 45)) if f * k < 15000); koy(y, lp(np.random.default_rng(int(m)).standard_normal(n_(.01)), 3500) * np.exp(-T(.01) * 500), 0, .12 * g); return kenar(y * g, .001, .08)
+def arp(m, g=.6, sure=1.9): x = tel(m, g, sure, .30, .9985, 11, .42); return kenar(lp(x, 3600) + .35 * np.sin(2 * np.pi * hz(m) * T(sure)) * np.exp(-T(sure) * 3.2) * g, .0015, .3)
+def damla(m, g=.6):
+    """akorda damlayan su: perdeye alttan, çabucak yükselir"""
+    f = hz(m); t = T(.42); return kenar(sweep(f * (1 - .38 * np.exp(-t * 75))) * np.exp(-t * 13) * g + .18 * sweep(2 * f * (1 - .3 * np.exp(-t * 90))) * np.exp(-t * 26) * g, .003, .06)
+def uflec(m, g=.6, sure=.5):
+    """kalın tahta üflemeli (dino): hafif 'pıf' ile başlar"""
+    f = hz(m); t = T(sure); e = np.clip(t / .035, 0, 1) * np.clip((sure - t) / .09, 0, 1); ph = 2 * np.pi * np.cumsum(f * (1 - .025 * np.exp(-t * 35)) * (1 + .005 * np.sin(2 * np.pi * 5 * t) * np.clip(t / .3 - .6, 0, 1))) / SR; r = np.random.default_rng(int(m) + 50); h = bp(r.standard_normal(len(t)), f * .9, min(f * 3, 9000), 1)
+    return kenar((np.sin(ph) + .12 * np.sin(2 * ph) + .26 * np.sin(3 * ph) + .07 * np.sin(5 * ph) + h * (.05 + .35 * np.exp(-t * 45))) * e * g, .004, .04)
+def fagot(m, g=.6, sure=.4): f = hz(m); t = T(sure); ph = 2 * np.pi * f * t; e = np.clip(t / .02, 0, 1) * np.clip((sure - t) / .07, 0, 1) * (1 - .3 * t / sure); return kenar(lp(sum(np.sin(k * ph + k) * a for k, a in ((1, 1), (2, .55), (3, .7), (4, .28), (5, .35), (6, .12), (7, .16))), 1700) * e * g * .6, .003, .03)
+def kosdavul(f=72, g=.8): t = T(.55); return kenar((sweep(f * (1 + .8 * np.exp(-t * 32))) * np.exp(-t * 8) + .38 * sweep(f * 2.1 * (1 + .4 * np.exp(-t * 30))) * np.exp(-t * 15)) * g + lp(np.random.default_rng(12).standard_normal(len(t)), 1300) * np.exp(-t * 75) * .4 * g, .001, .08)
+def bulutses(m, g=.5, sure=2.5):
+    """yumuşak geniş sentez (uzay): ağır girer, hafifçe dalgalanır"""
+    f = hz(m); t = T(sure); y = sum(np.sin(2 * np.pi * f * (1 + d) * k * t + 1.3 * k + 700 * d) / k ** 2.1 * (1 + .25 * np.sin(2 * np.pi * .35 * t + k)) for d in (-.004, .0035) for k in (1, 2, 3, 5)); return kenar(lp(y, 2200) * np.clip(t / .5, 0, 1) * np.clip((sure - t) / .8, 0, 1) * g * .6, .01, .1)
+def isik(m, g=.5):
+    """ışıltı: parlaklığı hemen sönen yumuşak çınlama"""
+    f = hz(m); t = T(1.2); return kenar(np.sin(2 * np.pi * f * t + 1.1 * g * np.exp(-t * 9) * np.sin(2 * np.pi * 2 * f * t)) * np.exp(-t * 4.6) * g + .10 * np.sin(2 * np.pi * 4.01 * f * t) * np.exp(-t * 16) * g, .003, .12)
+def suzulen(m, g=.6, sure=.8):
+    """yuvarlak sentez ezgisi (uzay)"""
+    f = hz(m); t = T(sure); e = np.clip(t / .06, 0, 1) * np.clip((sure - t) / .22, 0, 1); ph = 2 * np.pi * np.cumsum(f * (1 + .006 * np.sin(2 * np.pi * 4.6 * t) * np.clip(t / .3 - .5, 0, 1))) / SR; return kenar((np.sin(ph) + .25 * np.sin(2 * ph) + .13 * np.sin(3 * ph) + .3 * np.sin(1.003 * ph)) * e * g * .8, .005, .05)
+def orgu(m, g=.6, sure=.4, tiz=3800):
+    """atlıkarınca orgu: minik borular, hafif titrek, bağırmaz"""
+    f = hz(m); t = T(sure); e = np.clip(t / .022, 0, 1) * np.clip((sure - t) / .06, 0, 1); v = 1 + .0035 * np.sin(2 * np.pi * 6.2 * t); y = 0
+    for d, q in ((1, 1), (1.0045, .5)): ph = 2 * np.pi * np.cumsum(f * d * v) / SR; y = y + q * sum(a * np.sin(k * ph + k * d) for k, a in ((1, 1), (2, .42), (3, .20), (4, .14), (6, .04)) if f * k < 12000)
+    h = bp(np.random.default_rng(int(m) + 9).standard_normal(len(t)), f, min(f * 4, 9000), 1) * np.exp(-t * 60) * .25; return kenar(lp(y * (1 + .06 * np.sin(2 * np.pi * 6.2 * t)) + h, tiz) * e * g * .62, .003, .03)
+def keman(m, g=.6, sure=1.0):
+    """sıcak yaylı topluluğu, ezgi çalacak kadar çabuk girer"""
+    f = hz(m); t = T(sure); y = 0
+    for i, d in enumerate((-.005, .001, .006)): ph = 2 * np.pi * np.cumsum(f * (1 + d) * (1 + .004 * np.sin(2 * np.pi * (4.7 + .4 * i) * t + i) * np.clip(t / .3 - .3, 0, 1))) / SR; y = y + sum(np.sin(k * ph + k * 1.7 + i) / k ** 1.45 for k in range(1, 9) if f * k < 9000)
+    return kenar(lp(y, 2800) * np.clip(t / .11, 0, 1) * np.clip((sure - t) / .2, 0, 1) * g * .33, .005, .06)

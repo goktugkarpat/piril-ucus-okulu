@@ -219,7 +219,7 @@
 
   const uV = { value: null }, uTas1 = { value: new THREE.Color() }, uTas2 = { value: new THREE.Color() }, uYos = { value: new THREE.Vector2(1, 0) }, uYos1 = { value: new THREE.Color() }, uYos2 = { value: new THREE.Color() };
   const TAS = { // dünyaya göre taş ve örtüsü
-    cayir: ['#dcd8ee', '#b0a8d6', '#8fdc58', '#4fae4c'], kumsal: ['#ffe2b0', '#eec088', '#fff0c8', '#eccf92'], kar: ['#bccbe8', '#93a6d2', '#ffffff', '#cfe0ff'], seker: ['#f3c9dc', '#d79fc4', '#fff6ec', '#ffd0dc'], orman: ['#b9b2ea', '#8f88cc', '#66ecbc', '#2fa898'], gok: ['#dcd6fa', '#b6abe8', '#fff3b8', '#ffd45e']
+    cayir: ['#dcd8ee', '#b0a8d6', '#8fdc58', '#4fae4c'], kumsal: ['#ffe2b0', '#eec088', '#fff0c8', '#eccf92'], kar: ['#bccbe8', '#93a6d2', '#ffffff', '#cfe0ff'], seker: ['#f3c9dc', '#d79fc4', '#fff6ec', '#ffd0dc'], orman: ['#b9b2ea', '#8f88cc', '#66ecbc', '#2fa898'], gok: ['#dcd6fa', '#b6abe8', '#fff3b8', '#ffd45e'], oyuncak: ['#d9d3ee', '#aca3d8', '#ffe9b8', '#ffc870'], deniz: ['#cfd3f2', '#9fa6dc', '#ffc2c8', '#f58fa6'], dino: ['#e6d3bc', '#bf9f88', '#b5dd5c', '#6fae44'], uzay: ['#e2daf2', '#aea0d6', '#b8f0ee', '#6ec6d8'], lunapark: ['#eed6de', '#c6a2bc', '#ffe2a0', '#ffb85c'], masal: ['#ded9f6', '#b2a9e2', '#ffd9ee', '#f2a5d2']
   };
   function biyom(ad) { const t = TAS[ad] || TAS.cayir;[uTas1, uTas2, uYos1, uYos2].forEach((u, i) => u.value.set(t[i])); }
   biyom('cayir');

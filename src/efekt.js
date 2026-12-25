@@ -178,7 +178,7 @@
     tas: { toz: cift('#eee6f2', '#ab9cc0'), pat: cift('#fff3cf', '#ffc75a'), kir: cift('#c9bfd8', '#8d7fa6') }, jole: { toz: null, pat: cift('#ffe3f4', '#ff86c4'), damla: cift('#ff9fd2', '#e85aa6') },
     bulut: { toz: cift('#ffffff', '#cdd0f7'), pat: cift('#ffffff', '#cfe4ff') }, balon: { toz: null, pat: cift('#fff2b0', '#ff8a7a'), damla: null }, zemin: { toz: TOZ, pat: cift('#fff6c2', '#ffd83a') }
   };
-  const YERTOZ = { cayir: cift('#f4ffd6', '#b3cf86'), kumsal: cift('#fff0cd', '#e2ba86'), kar: cift('#ffffff', '#b9d6f5'), seker: cift('#fff0f8', '#f3b3d6'), orman: cift('#d5e6ff', '#8593cf'), gok: cift('#ffffff', '#d3caf7') };
+  const YERTOZ = { cayir: cift('#f4ffd6', '#b3cf86'), kumsal: cift('#fff0cd', '#e2ba86'), kar: cift('#ffffff', '#b9d6f5'), seker: cift('#fff0f8', '#f3b3d6'), orman: cift('#d5e6ff', '#8593cf'), gok: cift('#ffffff', '#d3caf7'), oyuncak: cift('#fff0d4', '#e0b286'), deniz: cift('#fff3d2', '#d8c08c'), dino: cift('#fbeecb', '#c9b07c'), uzay: cift('#f1ecff', '#a79fd6'), lunapark: cift('#f6ffd8', '#b9d08e'), masal: cift('#fff2fb', '#d9b8ea') };
   const mal = m => MALZ[m] || MALZ.zemin;
 
   /* ---------- uçuş izi: gökkuşağı şeridi (tek ağ) + soluk nokta izi ---------- */
@@ -261,6 +261,24 @@
   MV.on('dugme', v => { const D = MV.duzenek, d = duz && duz[v.duzenek], c = D && (d || v.renk !== undefined) ? RENK[[0, 4, 2, 3, 6, 1][D.renkNo(d || v)]] : SARI; E.halka(v.x, v.y, 2.6, c, { omur: .6, kalin: .09, z: ARKA + .2 }); E.halka(v.x, v.y, 1.7, BEYAZ, { omur: .5, kalin: .06, gec: .09, z: ARKA + .2, d: c }); E.yildiz(v.x, v.y, 9, { hiz: 9, boy: .3, renk: [SARI, c, KREM], r0: .5, z: ARKA }); });
   MV.on('kopar', v => { E.patla(v.x, v.y, 1.1, { omur: .28 }); E.toz(v.x, v.y, 3, { hiz: 3, boy: .3, c: MALZ.tahta.toz[0], d: MALZ.tahta.toz[1] }); E.yildiz(v.x, v.y, 3, { z: ARKA, hiz: 6, boy: .24 }); });
   MV.on('ruzgar', v => { for (let i = 0; i < 4; i++) { const z = zerre(YAPRAK, SUZUL, v.x + ara(-.7, .7), v.y + ara(-.7, .7), 1.6); z.boy = .15; z.oran = 2; z.vx = ara(2, 6); z.vy = ara(0, 3); z.surt = 1; z.g = 1.5; z.vdon = ara(-5, 5); z.faz = R() * 6; z.c = i % 2 ? RENK[3] : RENK[2]; z.d = koyu(z.c); z.kon = .045; z.taban = .1; } });
+  /* ek düzenekler (31–60): kısa, küçük süsler; asıl görünüş gor7…gor12'de */
+  MV.on('duzenek', v => {
+    const x = v.x, y = v.y, T = MALZ.zemin.toz; switch (v.ne) {
+      case 'calis': E.toz(x - 1.4, .4, 4, { aci: PI * .8, yay: 1.2, hiz: 5, boy: .34, c: T[0], d: T[1] }); E.cizgi(x, y, 5, { aci: PI, yay: 1.1, r0: 1.7, hiz: 9, uzun: 7, boy: .07 }); break;
+      case 'firlat': E.halka(x, y, 1.7, SARI, { oran: .4, omur: .4, kalin: .06, z: ARKA + .2 }); E.cizgi(x, y, 6, { aci: PI / 2, yay: 1.3, r0: 1, hiz: 14, uzun: 8, boy: .09 }); E.yildiz(x, y, 5, { aci: PI / 2, yay: 2, hiz: 10, boy: .28, z: ARKA }); break;
+      case 'gir': E.halka(x, y, 2, BALON, { omur: .45, kalin: .06, z: ARKA + .2 }); break;
+      case 'patla': E.patla(x, y, 1.8, { c: BEYAZ, d: BALON, oran: 1, omur: .28, z: ARKA + .2 }); E.damla(x, y, 7, { hiz: 7, r0: 1.1, boy: .15 }); break;
+      case 'yut': E.halka(x, y, 1.7, BALON, { omur: .4, kalin: .06, z: ARKA + .2 }); break;
+      case 'puskur': E.damla(x, y + .4, 14, { aci: PI / 2, yay: 1.3, hiz: 13, boy: .2 }); E.halka(x, y + .3, 1.6, BALON, { oran: .4, omur: .4, kalin: .07, z: ARKA + .2 }); break;
+      case 'fokur': E.damla(x, y, 4, { aci: PI / 2, yay: 1.4, hiz: 5, boy: .13 }); break;
+      case 'fiskir': E.damla(x, y + .4, 12, { aci: PI / 2, yay: 1, hiz: 14, boy: .2 }); E.toz(x, .4, 5, { aci: PI / 2, yay: 2.8, hiz: 5, boy: .4, c: BEYAZ, d: BALON }); break;
+      case 'cek': E.yildiz(x, y, 4, { hiz: 4, boy: .22, z: ARKA, g: 0 }); break;
+      case 'vur': E.patla(x, y, 1.2, { omur: .28, z: ARKA }); E.yildiz(x, y, 3, { z: ARKA, aci: PI / 2, yay: 2, hiz: 7, boy: .24 }); break;
+      case 'can': E.halka(x, y, 3, SARI, { omur: .7, kalin: .08, z: ARKA + .2 }); E.halka(x, y, 2, BEYAZ, { gec: .14, omur: .6, kalin: .06, z: ARKA + .2 }); E.yildiz(x, y, 12, { hiz: 10, boy: .32, renk: RENK, z: ARKA }); break;
+      case 'buyu': E.halka(x, y, 2.6, RENK[6], { omur: .55, kalin: .08, z: ARKA + .2 }); E.yildiz(x, y, 10, { hiz: 8, boy: .28, renk: [SARI, PEMBE, RENK[6]], r0: 1, z: ARKA, g: 1 }); break;
+      case 'sihir': E.halka(x, y, 2.4, SARI, { omur: .55, kalin: .08, z: ARKA + .2 }); E.yildiz(x, y, 10, { hiz: 9, boy: .28, renk: [SARI, PEMBE, RENK[4]], z: ARKA });
+    }
+  });
   const varan = []; // [kalan sn, n]
   MV.on('yildiz', v => {
     const x = v.x, y = v.y; E.isik(x, y, 2.8, SARI, .30, .5, ARKA); E.patla(x, y, 1.6, { c: KREM, d: SARI, oran: 1, omur: .34, z: ARKA }); E.halka(x, y, 2.1, SARI, { omur: .5, kalin: .07, z: ARKA + .1 }); E.yildiz(x, y, 7, { z: ARKA, hiz: 9.5, boy: .3, renk: [SARI, KREM, RENK[1]], r0: .6, g: 5, piril: .45, omur: .95 });
@@ -293,7 +311,7 @@
   function yanlar(n) { const a = gorus(), y = Math.max(a.y0, 0) + a.h * .12, g = Math.min(30, 9 + a.h * .85); E.konfeti(a.x0 - .2, y, n, g, 1.08, .6); E.konfeti(a.x1 + .2, y, n, g, PI - 1.08, .6); }
   let senT = -1, senS = 0, senI = 0, senTop = 0, yagT = 0, yagI = 0;
   E.senlik = function (sn) { senT = 0; senS = sn || 7; senI = 0; senTop = 0; yagT = 0; };
-  MV.on('dunyaBitti', () => { E.senlik(7); const a = gorus(); E.dalga((a.x0 + a.x1) / 2, Math.max(a.y0, 0), a.w * .44, { omur: 4, z: SON - .2, gec: .2, yumusak: 1 }); });
+  MV.on('dunyaBitti', v => { E.senlik(v && v.dunya >= 12 ? 12 : 7); const a = gorus(); E.dalga((a.x0 + a.x1) / 2, Math.max(a.y0, 0), a.w * .44, { omur: 4, z: SON - .2, gec: .2, yumusak: 1 }); });
   function senlikGuncelle(dt) {
     for (let i = isler.length - 1; i >= 0; i--) { const h = isler[i]; h.t -= dt; if (h.t <= 0) { isler.splice(i, 1); h.f(); } }
     for (let i = havSira.length - 1; i >= 0; i--) { const h = havSira[i]; h.t -= dt; if (h.t <= 0) { const a = gorus(); E.havai(a.x0 + a.w * h.u, a.y0 + a.h * h.h, RENK[h.c]); havSira.splice(i, 1); } }

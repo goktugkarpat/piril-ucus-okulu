@@ -291,7 +291,7 @@
   };
 
   /* ---------- İNİŞ ŞEMSİYESİ ---------- */
-  const SRENK = { kuzu: ['#ff6f91', '#fff4ea'], kaplumbaga: ['#ff9a3c', '#fff1c4'], penguen: ['#3fa9ff', '#ffffff'], ayicik: ['#c070ff', '#ffe3f6'], baykus: ['#33cdb0', '#fff3b8'], tavsan: ['#ffcf3a', '#fff'] }, semH = {};
+  const SRENK = { kuzu: ['#ff6f91', '#fff4ea'], kaplumbaga: ['#ff9a3c', '#fff1c4'], penguen: ['#3fa9ff', '#ffffff'], ayicik: ['#c070ff', '#ffe3f6'], baykus: ['#33cdb0', '#fff3b8'], tavsan: ['#ffcf3a', '#fff'], robot: ['#ffb52e', '#e8fbff'], ahtapot: ['#22b8c4', '#fff6d8'], dino: ['#ff6a3d', '#ffeeb8'], uzayli: ['#8a5cf0', '#d9ffc2'], fil: ['#ff5f9e', '#fff3c4'], tekboynuz: ['#5b8dff', '#ffd9f2'] }, semH = {};
   const semGeo = () => { const N = 8, K = 64, H = 14, P = [], T = [], I = []; for (const yz of [0, 1]) { const b = P.length / 3; for (let h = 0; h <= H; h++) { const u = h / H; for (let j = 0; j <= K; j++) { const a = j / K * IKI, di = Math.abs(Math.sin(a * N / 2)), r = Math.sin(u * PI * .5) * (1 - .055 * di * u) - (yz ? .035 * u : 0), y = Math.cos(u * PI * .5) * .56 + di * .085 * Math.pow(u, 3) - (yz ? .045 : 0); P.push(Math.cos(a) * r, y, Math.sin(a) * r); T.push(j / K, u); } } for (let h = 0; h < H; h++) for (let j = 0; j < K; j++) { const a = b + h * (K + 1) + j, c = a + K + 1; yz ? I.push(a, c, a + 1, a + 1, c, c + 1) : I.push(a, a + 1, c, a + 1, c + 1, c); } if (yz) { const u = H * (K + 1); for (let j = 0; j < K; j++) I.push(u + j, u + j + 1, b + u + j, u + j + 1, b + u + j + 1, b + u + j); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setIndex(I); dikme(g); return [birles([[0, g], [2, new THREE.SphereGeometry(.085, 14, 10), M(0, .60, 0, 0, 0, 0, 1, 1.35, 1)]]), birles([[1, boru([[0, 1.55, 0], [0, 1, 0], [0, .35, 0], [0, .10, 0], [.05, -.03, 0], [.15, -.05, 0], [.22, .03, 0], [.215, .10, 0]], .038, 34, 9)]])]; };
   MV.semsiyeYap = function (tur, boy) {
@@ -315,10 +315,12 @@
     if (v.sus === 'kelepce') return cisim(sakla('susK' + v.susL.join('_') + v.w, () => birles(v.susL.flatMap(([x, y]) => [[0, kutu(v.w + .2, .62, 1.34, .12, .02), M(x, y, 0)], ...[-1, 1].map(s => [2, new THREE.SphereGeometry(.085, 10, 8), M(x + s * v.w * .3, y, .69)])]))), susMal(), 6);
     return cisim(sakla('susA' + [v.w, v.h, v.susK], () => askiGeo(v.w, v.h, v.susK || .5)), susMal(), 6);
   }
-  MV.duzenek = { yap, sus, OLCU, RENK, renkNo, birles, kutu, yildizGeo };
+  /* ek düzeneklerin görünüşü gor7.js…gor12.js'te: MV.duzenek.YAP[t] = v => ({grup, sifirla(v), vur(), guncelle(dt,t,o,D)}), .anahtar */
+  MV.duzenek = { YAP, cisim, sakla, M, ID, bagMal, yap, sus, OLCU, RENK, renkNo, birles, kutu, yildizGeo };
   /* açılışta her türden bir örnek ısınır: oyun sırasında yeni gölgelendirici derlenmez */
+  const ILK = Object.keys(YAP); // yalnız ilk 30 bölümün türleri: gor7…gor12 kendi bölümü açılırken perde altında ısınır, açılışı uzatmaz
   MV.hazirlik.push(async function () {
-    const L = []; for (const t in YAP) { await MV.nefes(0); const n = yap(t, { x: 0, y: 4, x2: 2, y2: 1, direk: t === 'ip' ? 'sol' : undefined }); n.guncelle(.016, 0); MV.isitilacak.push(n.grup); n.dolu = false; } await MV.nefes(0);
+    const L = []; for (const t of ILK) { await MV.nefes(0); const n = yap(t, { x: 0, y: 4, x2: 2, y2: 1, direk: t === 'ip' ? 'sol' : undefined }); n.guncelle(.016, 0); MV.isitilacak.push(n.grup); n.dolu = false; } await MV.nefes(0);
     for (const n of [MV.yildizYap(), MV.baloncukYap(), MV.semsiyeYap('kuzu')]) { n.guncelle(.016, 0); MV.isitilacak.push(n.grup); L.push(n); } MV.on('hazir', () => L.forEach(n => n.birak()));
   });
 })();

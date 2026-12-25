@@ -9,7 +9,7 @@ Kaybetmek, ceza ya da süre baskısı yok; ıskalayınca Pırıl gülerek silkin
 
 ![Açılış ekranı](ekran/baslik.jpg)
 
-## Altı dünya, 30 bölüm
+## On iki dünya, 60 bölüm
 
 Her dünyanın kendi müziği, kuleleri ve kurtarılacak arkadaşı var. Beşinci bölümler dev kulelerdir.
 
@@ -21,12 +21,21 @@ Her dünyanın kendi müziği, kuleleri ve kurtarılacak arkadaşı var. Beşinc
 | Şeker | Jöle pasta, balonlu uçan evler, zıplatan mantar | Ayıcık |
 | Gece ormanı | Düğmeyle açılan kapılar, rüzgâr bacası | Baykuş |
 | Gök | Bulut gemisi, gökkuşağı halkaları, büyük şato | Tavşan |
+| Oyuncak odası | Kurmalı arabanın ittiği blok ev, tren, yaylı kutular | Kurmalı robot |
+| Deniz altı | Balinalı kale, kabarcık asansörü, taş köprü | Minik ahtapot |
+| Dinozor vadisi | Gayzerin kaldırdığı yuva, dinozor boynundan kaydırak | Yavru dinozor |
+| Uzay | Ay üssü, gezegenlerin arasından kıvrılan yollar, üç katlı roket | Sevimli uzaylı |
+| Lunapark | Dönme dolap, çanlı güç kulesi, sakız makinesi | Yavru fil |
+| Masal şatosu | Büyüten halka, sihirli değnek, büyük şenlik | Tek boynuzlu at |
 
 | | |
 |---|---|
 | ![Çayır](ekran/cayir.jpg) | ![Kumsal](ekran/kumsal.jpg) |
 | ![Kar](ekran/kar.jpg) | ![Şeker](ekran/seker.jpg) |
 | ![Gece ormanı](ekran/orman.jpg) | ![Gök](ekran/gok.jpg) |
+| ![Oyuncak odası](ekran/oyuncak.jpg) | ![Deniz altı](ekran/deniz.jpg) |
+| ![Dinozor vadisi](ekran/dino.jpg) | ![Uzay](ekran/uzay.jpg) |
+| ![Lunapark](ekran/lunapark.jpg) | ![Masal şatosu](ekran/masal.jpg) |
 
 Bölümler parmakla kaydırılan resimli bir haritada durur; kurtarılan arkadaşlar kendi adalarında el sallar.
 
@@ -38,6 +47,7 @@ Bütün kuleler gerçekten devrilir; hiçbiri ötekine benzemez. Bazılarında �
 
 - **Bloklar:** tahta kırılır, buz kayar ve çatlar, taş ağırdır, jöle zıplatır, bulut hafiftir, balon yukarı çeker ve patlar.
 - **Düzenekler:** zıplatan mantar, üfleyen bulut, ipe asılı yükler, salıncak, tahterevalli, düğmeyle açılan kapı, birinden girip ötekinden çıkılan gökkuşağı halkaları.
+- **Yeni dünyaların düzenekleri:** kurmalı araba, yaylı kutu, yukarı taşıyan kabarcık, yutup püskürten balina, gayzer, dinozor kaydırağı, kendine çeken gezegenler, dönme dolap, çanlı güç kulesi, büyüten ve küçülten halka, taşı buluta çeviren değnek.
 - **Yıldızlar:** her bölümde üç tane var; biri hep zor yerdedir.
 
 | | |

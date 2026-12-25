@@ -1,9 +1,12 @@
-"""Özgün müzik → sesler/muzik_<ad>.js (menu + altı dünya)     python muzik.py [ad …] [--tayf]
+"""Özgün müzik → sesler/muzik_<ad>.js (menu + on iki dünya)     python muzik.py [ad …] [--tayf]
 Her parçanın kendi ezgisi, tonu, ölçüsü ve çalgıları var; aynı anda dönen iki katman: a eşlik, b ezgi (oyun gidişine göre açılıp kısılır).
  menu   do, 100: tahta flüt + ukulele          cayir  sol, 114, hoplayan: marimba, ıslık gibi flüt, ukulele, pizzicato bas
  kumsal fa, 102, ada ritmi: çelik tava, tumba   kar    re, 3/4 vals: müzik kutusu, pizzicato, çıngırak
  seker  si bemol, 124, salınımlı: oyuncak piyano, tuba, alkış   orman  la dor, 80, gizemli ama sıcak: kalimba, flüt, yaylı
- gok    mi bemol, 6/8, süzülen: yaylı, çan, yumuşak trompet"""
+ gok    mi bemol, 6/8, süzülen: yaylı, çan, yumuşak trompet
+ oyuncak  la, 126, muzip tik tak: ksilofon, müzik kutusu, oyuncak piyano   deniz  la bemol, 12/8, süzülen: arp, flüt, damla
+ dino     mi (kalın yedili), 100, ağır neşeli adım: kocaman davul, tahta üflemeli, fagot   uzay  si, 5/4, ışıltılı: yumuşak sentez
+ lunapark fa diyez, 3/4, 180: atlıkarınca orgu   masal  re bemol, 80, görkemli: yaylı, arp, çan, yumuşak boru"""
 from yapi import *
 PAY = .15   # dikişsiz döngü: dosyanın başına sondan, sonuna baştan bu kadar eklenir (ses.js PAY ile aynı)
 class Parca:
@@ -18,7 +21,7 @@ class Parca:
         for k, (kuru, oda) in s.K.items():
             y = kuru + (salon(oda, 1.2, 1.0, 5500, 9) - oda); z = y[:, :s.N].copy(); q = y[:, s.N:]; z[:, :q.shape[1]] += q; z = hp(np.tile(z, 2), 45); Y[k] = z[:, s.N:2 * s.N]
         Y['b'] = Y['b'] * db(lufs(Y['a']) + fark - lufs(Y['b'])); g = db(hedef - lufs(sum(Y.values()))); return {k: v * g for k, v in Y.items()}
-KOK = {'C': 0, 'D': 2, 'Eb': 3, 'E': 4, 'F': 5, 'F#': 6, 'G': 7, 'Ab': 8, 'A': 9, 'Bb': 10, 'B': 11}
+KOK = {'C': 0, 'Db': 1, 'D': 2, 'Eb': 3, 'E': 4, 'F': 5, 'F#': 6, 'G': 7, 'Ab': 8, 'A': 9, 'Bb': 10, 'B': 11}
 def akor(a):
     k = a[:2] if a[:2] in KOK else a[0]; e = a[len(k):]; r = KOK[k]; return r, [r % 12, (r + (3 if e.startswith('m') else 4)) % 12, (r + 7) % 12] + ([(r + 10) % 12] if e.endswith('7') else [])
 def yakin(p, orta): return min((orta + d for d in range(-6, 7)), key=lambda n: ((n - p) % 12 != 0, abs(n - orta)))
@@ -172,10 +175,124 @@ def gok():
         p.cal('b', pir_ if t >= 96 else flu_, t, m, .6, .34 if t >= 96 else .40, .05, .32, d * .3125 * .95)
         if t >= 96 and d >= 2: p.cal('b', pir_, t, ikinci(m, A[int(t // 6)]), .5, .2, .3, .32, d * .3125 * .95)
     return p, -18.5
+# ---- 31–60. bölümlerin dünyaları: hepsi do'da yazılır, tasi() asıl tonuna götürür
+AD12 = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']
+def tasi(A, M, n):
+    def bir(a): r = akor(a)[0]; k = a[:2] if a[:2] in KOK else a[0]; return AD12[(r + n) % 12] + a[len(k):]
+    return [tuple(bir(q) for q in a) if isinstance(a, tuple) else bir(a) for a in A], [(t, m + n, d) for t, m, d in M]
+def ksi_(m, g): return ksilofon(m, g)
+def arp_(m, g): return arp(m, g)
+def orgalt(m, g, sn): return orgu(m, g, sn, 2000)
+def boru(m, g, sn): return lp(pirinc(m, g, sn), 1500) * 1.25
+def kopuk(m, g, sn): return dalga(np.random.default_rng(m), sn, .5) * g
+def oyuncak():
+    AA = ['C', 'C', 'F', 'C', 'Dm', 'G7', ('C', 'G7'), 'C']; A = AA + ['Am', 'E7', 'Am', 'D7', 'F', 'C', 'D7', 'G7'] + AA; p = Parca(126, 96, .04, 21)
+    MA = "C5:.5 E5:.5 G5:.5 -:.5 G5:.5 F#5:.5 G5:1 A5:.5 G5:.5 E5:.5 -:.5 C5:1 -:1 F5:.5 A5:.5 C6:.5 -:.5 C6:.5 B5:.5 C6:1 G5:.5 A5:.5 G5:.5 E5:.5 C5:1 -:1 D5:.5 F5:.5 A5:.5 -:.5 A5:.5 G#5:.5 A5:1 B5:.5 A5:.5 G5:.5 F5:.5 D5:1 -:1 "
+    M = ezgi(MA + "E5:.5 G5:.5 C6:.5 G5:.5 D6:.5 B5:.5 G5:.5 B5:.5 C6:1 G5:.5 E5:.5 C5:1 -:1 C6:1 A5:.5 E5:.5 A5:1 E5:1 B5:1 G#5:.5 E5:.5 G#5:1 -:1 A5:.5 B5:.5 C6:.5 A5:.5 E6:1 C6:1 D6:.5 C6:.5 A5:.5 F#5:.5 D5:1 -:1 F5:.5 F5:.5 A5:1 C6:.5 C6:.5 A5:1 "
+             "E5:.5 E5:.5 G5:1 C6:.5 C6:.5 G5:1 F#5:.5 A5:.5 D6:.5 A5:.5 C6:1 A5:1 B5:.5 C6:.5 D6:.5 F6:.5 D6:1 -:1 " + MA + "E5:.5 G5:.5 E6:.5 C6:.5 D6:.5 B5:.5 G5:.5 B5:.5 C6:.5 G5:.5 E5:.5 G5:.5 C6:1 -:1", A, 4, 'oyuncak'); A, M = tasi(A, M, -3)
+    for i, a in enumerate(A):
+        t = i * 4
+        for y, k in enumerate(yari(a)):
+            u = t + y * 2; q = ses3(k, 62); p.cal('a', bas_, u, kokb(k) if y == 0 or isinstance(a, tuple) else besb(k), .78, .8, 0, .07, .3); [p.cal('a', pizz, u + 1, n, .6, .40, x, .2) for n, x in zip(q, (-.35, 0, .35))]; p.cal('a', oyp, u + 1.5, q[2] + 12, .4, .16, .35, .25); p.cal('a', oyp, u + .5, q[1] + 12, .35, .13, -.35, .25)
+        for j in range(8): p.cal('a', tah_, t + j * .5, (2300, 1750)[j % 2], .42 if j % 2 == 0 else .32, .20, -.5 + (j % 2), .15)
+        p.cal('a', davulf, t, 100, .55, .55, 0, .08); p.cal('a', davulf, t + 2, 100, .45, .5, 0, .08); [p.cal('a', fir_, t + d, 2, .4, .26, .3, .15) for d in (1, 3)]
+        if i % 8 == 7: [p.cal('a', tah_, t + 2.5 + j * .125, 1300 + 90 * j, .3 + .02 * j, .15, .4, .3) for j in range(12)]   # kurma kolu
+        if i % 8 == 3: [p.cal('a', kutu, t + 2.5 + j * .5, n + 12, .45, .16, .4, .4) for j, n in enumerate(ses3(yari(a)[1], 69))]
+    for t, m, d in M:
+        b = int(t // 32); p.cal('b', ksi_ if b != 1 else kutu, t, m, .82 if t % 1 == 0 else .68, .62 if b != 1 else .5, -.1, .2)
+        if b == 1: p.cal('b', ksi_, t, ikinci(m, yari(A[int(t // 4)])[int(t % 4 >= 2)]), .55, .34, .25, .2)
+        else: p.cal('b', kutu, t, m + (12 if b == 2 else 0), .45, .2 if b == 0 else .15, .25, .35)
+        if b == 2 and d >= 1: p.cal('b', oyp, t, m - 12, .5, .22, .1, .2)
+    return p, -18.5
+def deniz():
+    A = ['C', 'Am', 'F', 'G', 'C', 'Em', 'F', 'G', 'Am', 'F', 'C', 'G', 'Am', 'F', ('Dm', 'G'), 'C']; p = Parca(234, 192, 0, 22)
+    M = ezgi("E5:3 G5:2 A5:1 G5:6 C6:3 B5:2 A5:1 E5:6 F5:3 A5:2 C6:1 A5:4 F5:2 G5:3 D5:3 G5:3 -:3 E5:3 G5:2 A5:1 G5:6 B5:3 D6:2 B5:1 G5:6 C6:3 A5:2 F5:1 A5:3 C6:3 B5:3 A5:2 B5:1 D6:3 -:3 "
+             "E6:3 C6:2 A5:1 C6:6 A5:3 C6:2 D6:1 C6:3 A5:3 G5:3 E5:2 G5:1 C6:6 D6:3 B5:2 G5:1 D5:3 -:3 E5:3 A5:2 B5:1 C6:3 A5:3 D6:3 C6:2 A5:1 F5:3 A5:3 D6:3 A5:2 F5:1 B5:3 D6:3 C6:9 -:3", A, 12, 'deniz'); A, M = tasi(A, M, -4)
+    for i, a in enumerate(A):
+        t = i * 12
+        for y, k in enumerate(yari(a)):
+            u = t + 6 * y; q = ses3(k, 60); p.cal('a', bas_, u, kokb(k, 36) if y == 0 or isinstance(a, tuple) else besb(k, 36), .62 if y == 0 else .48, .72, 0, .12, 1.3)
+            for j, n in enumerate((q[0] - 12, q[0], q[1], q[2], q[1] + 12, q[2]) if y == 0 else (q[0] + 12, q[2], q[1], q[2], q[1], q[0])): p.cal('a', arp_, u + j, n, .58 if j == 0 else .42, .42, -.35 + .14 * j, .38)
+            if y == 0 or isinstance(a, tuple): [p.cal('a', yay_, u, n, .6, .13, x, .4, 3.4 if not isinstance(a, tuple) else 1.9) for n, x in zip(q, (-.45, 0, .45))]
+        q = ses3(yari(a)[1], 76); [p.cal('a', damla, t + d, q[(i + j) % 3], .5, .20, x, .55) for j, (d, x) in enumerate(((4, .5), (7, -.5), (11, .2)))]
+        if i % 2 == 0: p.cal('a', kopuk, t, 3 + i % 4, .5, .10, .3 if i % 4 else -.3, .2, 5.6)
+        if i % 4 == 3: [p.cal('a', arp_, t + 9 + j * .5, n, .4, .28, -.3 + .1 * j, .5) for j, n in enumerate(sorted(x + o for x in ses3(yari(a)[1], 65) for o in (0, 12)))]
+    for t, m, d in M:
+        s = d * p.b; p.cal('b', flu_, t, m, .7, .46, -.1, .42, s * .97); p.cal('b', arp_, t, m, .5, .24, .15, .4)
+        if t >= 96: p.cal('b', kalimba, t, m + 12, .4, .10, .3, .5)
+        if t >= 96 and d >= 3: p.cal('b', flu_, t, ikinci(m, yari(A[int(t // 12)])[int(t % 12 >= 6)]), .5, .2, .3, .45, s * .95)
+    return p, -19.5
+def dino():
+    A = ['C', 'C', 'F', 'C', 'C', 'Bb', 'F', 'C', 'Am', 'F', 'C', 'G', 'Am', 'F', 'Bb', 'G', 'C', 'Bb', 'F', 'C']; p = Parca(100, 80, .05, 23)
+    M = ezgi("C5:1.5 G5:.5 E5:1 G5:1 A5:.5 G5:.5 E5:.5 G5:.5 C5:1 -:1 C5:1.5 A5:.5 F5:1 A5:1 G5:.5 A5:.5 G5:.5 E5:.5 C5:1 -:1 C5:1.5 G5:.5 E5:1 C6:1 Bb5:.5 Bb5:.5 F5:.5 D5:.5 F5:1 -:1 A5:.5 C6:.5 A5:.5 F5:.5 A5:1 F5:1 E5:.5 G5:.5 E5:.5 D5:.5 C5:1 -:1 "
+             "C6:1.5 A5:.5 E5:1 A5:1 C6:.5 C6:.5 A5:.5 C6:.5 F5:1 -:1 E5:1.5 G5:.5 C6:1 G5:1 D6:.5 C6:.5 B5:.5 G5:.5 D5:1 -:1 C6:1.5 A5:.5 E5:1 A5:1 F5:.5 A5:.5 C6:.5 A5:.5 F6:1 -:1 D6:1.5 Bb5:.5 F5:1 Bb5:1 B5:.5 C6:.5 D6:.5 B5:.5 G5:1 -:1 "
+             "C5:1.5 G5:.5 E5:1 G5:1 F5:.5 F5:.5 D5:.5 F5:.5 Bb5:1 D6:1 C6:.5 A5:.5 F5:.5 A5:.5 C6:1 A5:1 G5:.5 E5:.5 D5:.5 E5:.5 C5:1 -:1", A, 4, 'dino'); A, M = tasi(A, M, 4)
+    for i, a in enumerate(A):
+        t = i * 4; q = ses3(a, 62); r = kokb(a, 36)
+        for d, f, g, x in ((0, 74, .85, 0), (1.5, 105, .42, .3), (2, 74, .72, 0), (3, 125, .5, -.3), (3.5, 105, .45, .3)): p.cal('a', kosdavul, t + d, f, g, .55, x, .16)
+        for d, n, s in ((0, r, .42), (1, r + 12, .2), (2, besb(a, 36), .42), (3, r + 12, .2), (3.5, besb(a, 36), .2)): p.cal('a', fagot, t + d, n, .75 if d in (0, 2) else .5, .5, .05, .12, s); p.cal('a', bas_, t + d, n, .6, .45, 0, .05, s)
+        for d in (1, 2.5, 3): [p.cal('a', marimba, t + d, n, .5, .27, x, .22) for n, x in zip(q, (-.4, 0, .4))]
+        for j in range(8): p.cal('a', sal_, t + j * .5, 1 + (i + j) % 5, .45 if j % 2 else .28, .34, -.45, .1)
+        [p.cal('a', tah_, t + d, f, .5, .22, .5, .3) for d, f in ((.5, 820), (1, 1050), (2.5, 820))]
+        if i % 4 == 3: [p.cal('a', kosdavul, t + 2.5 + j * .25, f, .42 + .06 * j, .45, .4 - .2 * j, .2) for j, f in enumerate((175, 150, 125, 105, 90))]
+    for t, m, d in M:
+        b = 0 if t < 32 else 1 if t < 64 else 2; p.cal('b', uflec, t, m, .8 if t % 1 == 0 else .68, .5, -.1, .26, d * p.b * .86)
+        if b == 1: p.cal('b', uflec, t, ikinci(m, A[int(t // 4)]), .55, .25, .25, .28, d * p.b * .8)
+        else: p.cal('b', marimba, t, m - 12, .6, .32, .2, .2)
+        if b == 2: p.cal('b', fagot, t, m - 12, .55, .3, .1, .2, d * p.b * .8)
+    return p, -18.5
+def uzay():
+    A = ['C', 'C', 'D', 'D', 'Am', 'F', 'C', 'G', 'Am', 'D', 'F', 'C', 'Dm', 'F', 'G', 'C']; p = Parca(102, 80, 0, 24)
+    M = ezgi("E5:1.5 G5:1.5 B5:2 A5:1 G5:2 E5:1 -:1 F#5:1.5 A5:1.5 D6:2 C6:1 A5:2 F#5:1 -:1 E5:1.5 A5:1.5 C6:2 A5:1 C6:2 F5:1 -:1 G5:1.5 C6:1.5 E6:2 D6:1 B5:3 -:1 "
+             "C6:1.5 E6:1.5 A5:2 F#5:1 A5:2 D6:1 -:1 C6:1.5 A5:1.5 F5:2 E5:1 G5:3 -:1 D5:1.5 F5:1.5 A5:2 C6:1 A5:2 C6:1 -:1 B5:1.5 D6:1.5 G5:2 C6:4 -:1", A, 5, 'uzay'); A, M = tasi(A, M, -1)
+    for i, a in enumerate(A):
+        t = i * 5; q = ses3(a, 64); p.cal('a', bas_, t, kokb(a, 36), .62, .8, 0, .15, 1.3); p.cal('a', bas_, t + 3, besb(a, 36), .45, .65, 0, .15, .9); [p.cal('a', bulutses, t, n, .6, .24, x, .4, 3.5) for n, x in zip(ses3(a, 59), (-.5, 0, .5))]
+        for j, n in enumerate((q[0], q[1], q[2], q[0] + 12, q[2], q[1], q[2], q[0] + 12, q[1] + 12, q[2])): p.cal('a', isik, t + j * .5, n + 12, .55 if j in (0, 3, 6, 8) else .36, .20, .55 * np.sin(j * 1.3 + i), .45)
+        p.cal('a', davulf, t, 78, .5, .5, 0, .2); p.cal('a', davulf, t + 3, 78, .34, .45, 0, .2); [p.cal('a', sal_, t + d, 2 + j, .34, .26, .45 - .3 * j, .3) for j, d in enumerate((1.5, 3, 4))]
+        if i % 4 == 3: [p.cal('a', can, t + 3 + j * .33, n + 24, .3, .06, -.5 + .2 * j, .9) for j, n in enumerate((q[2], q[1], q[0], q[1], q[2], q[0] + 12))]
+    for t, m, d in M:
+        s = d * p.b * .97; p.cal('b', suzulen, t, m, .7, .44, -.08, .4, s); p.cal('b', isik, t, m + 12, .5, .13, .2, .5)
+        for k, (g, x) in enumerate(((.11, .6), (.05, -.6))): p.cal('b', isik, t + .75 * (k + 1), m, .5, g, x, .6)   # uzak yankı
+        if t >= 40 and d >= 1.5: p.cal('b', suzulen, t, ikinci(m, A[int(t // 5)]), .5, .18, .3, .45, s)
+    return p, -19.5
+def lunapark():
+    AA = ['C', 'C', 'G7', 'G7', 'G7', 'G7', 'C', 'C', 'C', 'C7', 'F', 'F', 'C', 'G7', 'C', 'C']; A = AA + ['F', 'F', 'C', 'C', 'G7', 'G7', 'C', 'C7', 'F', 'F', 'C', 'A7', 'D7', 'D7', 'G7', 'G7'] + AA; p = Parca(180, 144, 0, 25)
+    MA = "G5:1 E5:1 G5:1 C6:2 G5:1 F5:1 D5:1 F5:1 B5:2 F5:1 D5:1 F5:1 A5:1 G5:1 F#5:1 F5:1 E5:2 G5:1 E5:2 -:1 G5:1 E5:1 G5:1 C6:2 Bb5:1 A5:1 F5:1 A5:1 D6:2 C6:1 E6:1 C6:1 G5:1 B5:1 D6:1 B5:1 C6:3 C6:1 -:2 "
+    M = ezgi(MA + "A5:2 C6:1 F6:2 C6:1 G5:2 C6:1 E6:2 C6:1 D6:1 C6:1 B5:1 A5:1 B5:1 D6:1 C6:2 G5:1 Bb5:2 -:1 A5:2 C6:1 F6:2 D6:1 E6:2 C6:1 C#6:1 E6:1 A5:1 D6:1 A5:1 F#5:1 A5:1 C6:1 D6:1 B5:1 D6:1 F6:1 D6:2 -:1 " + MA, A, 3, 'lunapark'); A, M = tasi(A, M, -6)
+    for i, a in enumerate(A):
+        t = i * 3; q = ses3(a, 60); n0 = kokb(a, 36) if i % 2 == 0 else besb(a, 36); p.cal('a', orgalt, t, n0 + 12, .7, .34, 0, .15, .3); p.cal('a', bas_, t, n0, .7, .75, 0, .08, .4)
+        for d in (1, 2): [p.cal('a', orgalt, t + d, n, .55 if d == 1 else .46, .22, x, .22, .17) for n, x in zip(q, (-.35, 0, .35))]
+        p.cal('a', davulf, t, 90, .5, .5, 0, .1); [p.cal('a', fir_, t + d, 1 + d, .34, .24, .35, .18) for d in (1, 2)]; p.cal('a', zil_, t, 1 + i % 4, .4, .28, .45, .25)
+        if i % 4 == 3: [p.cal('a', can, t + j, n + 12, .4, .08, -.4, .5) for j, n in enumerate(ses3(a, 68))]
+        elif i % 2 == 0: p.cal('a', can, t, q[2] + 24, .3, .05, .4, .5)
+    for t, m, d in M:
+        b = int(t // 48); s = d * p.b * .9; p.cal('b', orgu, t, m, .75 if t % 3 == 0 else .64, .42, -.1, .28, s)
+        if b == 0: p.cal('b', can, t, m + 12, .4, .06, .3, .45)
+        else: p.cal('b', orgu, t, ikinci(m, A[int(t // 3)]), .55, .2, .25, .28, s)
+        if b == 1: p.cal('b', flu_, t, m, .55, .2, .1, .35, max(.3, s))
+        if b == 2: p.cal('b', orgu, t, m + 12, .45, .09, .35, .35, s); p.cal('b', ksi_, t, m + 12, .45, .14, .3, .3)
+    return p, -19
+def masal():
+    A = ['C', 'F', 'C', 'G', 'Am', 'F', 'Dm', 'G', 'C', 'F', 'Am', 'Em', 'Ab', 'Bb', 'C', 'C']; p = Parca(80, 64, 0, 26)
+    M = ezgi("C5:1 G5:2 E5:.5 F5:.5 A5:3 G5:.5 F5:.5 G5:1 E5:1 C6:2 B5:1.5 A5:.5 G5:2 A5:1 E5:1 C6:1.5 B5:.5 A5:2 F5:1 A5:1 D6:1.5 C6:.5 A5:1 F5:1 G5:3 -:1 "
+             "C5:1 G5:2 E5:.5 F5:.5 C6:3 A5:.5 C6:.5 E6:1.5 D6:.5 C6:1 A5:1 B5:2 G5:1 B5:1 C6:2 Eb6:1.5 C6:.5 D6:2 F6:1 D6:1 E6:1.5 D6:.5 C6:1 G5:1 C6:3 -:1", A, 4, 'masal'); A, M = tasi(A, M, 1)
+    for i, a in enumerate(A):
+        t = i * 4; q = ses3(a, 60); p.cal('a', bas_, t, kokb(a, 34), .7, .8, 0, .15, 1.6); p.cal('a', bas_, t + 2, besb(a, 34), .5, .65, 0, .15, 1.2); [p.cal('a', yay_, t, n, .7, .22, x, .4, 3.5) for n, x in zip(ses3(a, 58), (-.45, 0, .45))]
+        L = (q[0], q[1], q[2], q[0] + 12, q[1] + 12, q[2] + 12, q[0] + 24, q[2] + 12, q[1] + 12, q[0] + 12, q[2], q[1])
+        for j, n in enumerate(L): p.cal('a', arp_, t + j / 3, n, .58 if j % 3 == 0 else .42, .36, -.4 + .07 * j, .4)
+        p.cal('a', kosdavul, t, 66, .5 if i % 4 else .7, .42, 0, .3)
+        if i >= 8: p.cal('a', kosdavul, t + 2, 80, .34, .4, 0, .3); [p.cal('a', boru, t + 2, n, .45, .16, x, .4, 1.2) for n, x in zip(q[:2], (-.3, .3))]
+        if i % 4 == 3: [p.cal('a', arp_, t + 3 + j / 8, n, .34 + .02 * j, .26, -.4 + .1 * j, .5) for j, n in enumerate(sorted(x + o for x in ses3(a, 62) for o in (0, 12, 24))[:8])]
+        if i % 2 == 0: [p.cal('a', can, t + 1 + j, n + 24, .32, .06, .45, .8) for j, n in enumerate(q[::-1])]
+    for t, m, d in M:
+        s = d * p.b; p.cal('b', keman, t, m, .75, .62, -.12, .38, s + .08); p.cal('b', can, t, m + 12, .45, .09, .25, .6); p.cal('b', arp_, t, m, .55, .2, .2, .4)
+        if t < 32: p.cal('b', flu_, t, m, .6, .2, .15, .4, s * .96)
+        else: p.cal('b', boru, t, m, .6, .3, .1, .36, s * .94); p.cal('b', keman, t, ikinci(m, A[int(t // 4)]), .6, .3, .3, .4, s + .06)
+    return p, -19
 if __name__ == '__main__':
-    H = dict(menu=menu, cayir=cayir, kumsal=kumsal, kar=kar, seker=seker, orman=orman, gok=gok); sec = [a for a in sys.argv[1:] if a in H] or list(H); L = []
+    H = dict(menu=menu, cayir=cayir, kumsal=kumsal, kar=kar, seker=seker, orman=orman, gok=gok, oyuncak=oyuncak, deniz=deniz, dino=dino, uzay=uzay, lunapark=lunapark, masal=masal); sec = [a for a in sys.argv[1:] if a in H] or list(H); L = []
     for ad in sec:
-        p, hedef = H[ad](); Y = p.bitir(hedef, dict(menu=4, kar=2.5, kumsal=2.5, seker=1, gok=1).get(ad, 2)); k = n_(PAY); D = dict(ad=ad, s=p.N / SR, v=p.b)
+        p, hedef = H[ad](); Y = p.bitir(hedef, dict(menu=4, kar=2.5, kumsal=2.5, seker=1, gok=1, deniz=2.5, uzay=2.5).get(ad, 2)); k = n_(PAY); D = dict(ad=ad, s=p.N / SR, v=p.b)
         for q in 'ab':
             x = sinirla(Y[q], -2); D[q] = mp3(f'm_{ad}_{q}', np.concatenate([x[:, -k:], x, x[:, :k]], 1), 64, 32000); Y[q] = x
         z = Y['a'] + Y['b']; L.append((ad, z)); yol = os.path.join(SESLER, f'muzik_{ad}.js')

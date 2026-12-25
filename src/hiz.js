@@ -73,8 +73,8 @@
   function karKare() {
     const c = MV.ctx.kamera, ta = 2 * Math.tan(c.fov * Math.PI / 360) / c.zoom; c.updateMatrixWorld(); fr.setFromProjectionMatrix(mt.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse));
     for (const k of KL) {
-      const g = k.o.grup; if (!g.visible) continue; kr.center.set(g.position.x, g.position.y + k.boy * .5, g.position.z); kr.radius = k.yari; const gor = fr.intersectsSphere(kr); if (gor !== k.gor) { k.gor = gor; for (const m of k.hep) m.layers.mask = gor ? 1 : 0; } if (!gor) continue;
-      const z = -vb.copy(kr.center).applyMatrix4(c.matrixWorldInverse).z, s = k.boy / (Math.max(.1, z) * ta), E = H.esik, d = s > E[0] * (k.d === 0 ? .95 : 1.05) ? 0 : s > E[1] * (k.d <= 1 ? .95 : 1.05) ? 1 : s > E[2] * (k.d <= 2 ? .95 : 1.05) ? 2 : 3; k.s = s; if (d !== k.d) { k.d = d; for (const q of k.L) q.m.geometry = q.G[d]; }
+      const g = k.o.grup; if (!g.visible) continue; kr.center.set(g.position.x, g.position.y + k.boy * .5, g.position.z); kr.radius = k.yari * Math.max(1, g.scale.x); const gor = fr.intersectsSphere(kr); if (gor !== k.gor) { k.gor = gor; for (const m of k.hep) m.layers.mask = gor ? 1 : 0; } if (!gor) continue;
+      const z = -vb.copy(kr.center).applyMatrix4(c.matrixWorldInverse).z, s = k.boy * (k.ad === 'piril' && g.scale.x > 1.05 ? g.scale.x : 1) / (Math.max(.1, z) * ta), E = H.esik, d = s > E[0] * (k.d === 0 ? .95 : 1.05) ? 0 : s > E[1] * (k.d <= 1 ? .95 : 1.05) ? 1 : s > E[2] * (k.d <= 2 ? .95 : 1.05) ? 2 : 3; k.s = s; if (d !== k.d) { k.d = d; for (const q of k.L) q.m.geometry = q.G[d]; }
     }
   }
 
